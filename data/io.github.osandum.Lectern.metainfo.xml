@@ -83,6 +83,22 @@
   </requires>
 
   <releases>
+    <release version="0.4.8" date="2026-11-30">
+      <description>
+        <p>
+          Lectern now runs on macOS, from Homebrew's GTK. Text there is
+          drawn at its proper size against the spacing around it, headings
+          keep their bold when printed, and saving a document in an editor
+          reloads it once rather than twice.
+        </p>
+        <p>
+          In mermaid flowcharts, a node that several edges lead into is
+          centred under them instead of hanging off the first, and edges
+          that share the gap between two rows no longer cross each other
+          twice.
+        </p>
+      </description>
+    </release>
     <release version="0.4.7" date="2026-11-23">
       <description>
         <p>
