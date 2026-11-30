@@ -617,8 +617,12 @@ def test_zoom_preserves_every_em_ratio():
         assert at_200.em(b.space_above) == pytest.approx(
             at_100.em(a.space_above), abs=TOL), f"{probe}: space above"
 
+    # The item's text, not its marker: a marker is right-aligned against the
+    # text column (#43), and in an optically sized font -- macOS's SF -- it
+    # is narrower in em at 32px than at 16, so the bullet moves while the
+    # column stays put (#45).
     a, b = at_100.find("level two item"), at_200.find("level two item")
-    assert at_200.em(b.x) == pytest.approx(at_100.em(a.x), abs=TOL), \
+    assert at_200.em(b.text_x) == pytest.approx(at_100.em(a.text_x), abs=TOL), \
         "list indent"
 
 

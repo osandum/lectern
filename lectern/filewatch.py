@@ -41,6 +41,15 @@ class FileWatcher(GObject.Object):
         self._monitor.connect("changed", self._on_changed)
 
     def _on_changed(self, monitor, file, other_file, event_type):
+        if event_type == Gio.FileMonitorEvent.CHANGES_DONE_HINT and not self._debounce_id:
+            # A hint only closes a burst still waiting on the debounce;
+            # alone it says nothing the reload hasn't already read. kqueue
+            # (macOS, the BSDs) has no close-after-write event, so GIO
+            # makes the hint up itself two seconds after the last change --
+            # long after the debounce fired -- and acting on it reloaded
+            # every in-place save twice (#45). Every real change schedules
+            # the debounce, so nothing pending means nothing new.
+            return
         if event_type in _RELEVANT_EVENTS:
             self._pending_missing = False
             self._schedule()

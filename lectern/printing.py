@@ -136,8 +136,11 @@ _PROP_TO_ATTR_CTOR = {
 # cannot report: Pango.FontFamily.is_variable() is true for Cantarell too
 # (it ships a variable face alongside its static ones) even though it
 # prints all weights correctly, so the list carries this knowledge rather
-# than a predicate.
-_STATIC_FONT_FALLBACKS = ("Cantarell", "Liberation Sans", "DejaVu Sans")
+# than a predicate. Helvetica Neue is the macOS one (#45): every Mac has
+# it, and the UI font there, SF (.AppleSystemUIFont), is variable and fares
+# worse than Adwaita Sans -- cairo prints every weight of it as regular,
+# not just the larger headings.
+_STATIC_FONT_FALLBACKS = ("Cantarell", "Liberation Sans", "DejaVu Sans", "Helvetica Neue")
 
 
 def _base_font():

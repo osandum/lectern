@@ -70,6 +70,19 @@ sudo pacman -S python-gobject python-cairo gtk4 libadwaita librsvg
 
 `python-cairo` has to be named: `python-gobject` doesn't pull it in there.
 
+On macOS, from Homebrew — and make the venv with the Python Homebrew's
+PyGObject is built for, since a bare `python3` is Apple's, which can't see
+it:
+
+```sh
+brew install gtk4 libadwaita pygobject3 librsvg
+"$(brew --prefix "$(brew deps pygobject3 | grep '^python@')")/libexec/bin/python" \
+    -m venv .venv --system-site-packages
+```
+
+then carry on from `source .venv/bin/activate` above. The desktop entry
+below is Linux-only; there is no `.app` bundle yet.
+
 To get a desktop entry with its icon:
 
 ```sh
