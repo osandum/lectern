@@ -46,6 +46,15 @@ dnf copr enable osandum/lectern
 dnf install lectern
 ```
 
+**macOS, via Homebrew:**
+
+```sh
+brew install osandum/lectern/lectern
+```
+
+There's no `.app` yet, so Finder can't open Markdown files with it; run
+`lectern` from the terminal.
+
 No packaged builds yet for other distros — see "Running from source" below,
 or "Building the Flatpak" for a local Flatpak build (not yet published to
 Flathub).
