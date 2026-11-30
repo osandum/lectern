@@ -56,6 +56,10 @@ def watcher(tmp_path):
     path = tmp_path / "doc.md"
     path.write_text("hello\n", encoding="utf-8")
     watcher = FileWatcher(Gio.File.new_for_path(str(path)))
+    # Only the fed events, not the real monitor's: inotify reports the
+    # write above during the spin, which turned a fed DELETED back into a
+    # reload on Linux.
+    watcher._monitor.cancel()
     fired = []
     watcher.connect("reload-needed", lambda *_: fired.append("reload"))
     watcher.connect("file-missing", lambda *_: fired.append("missing"))
