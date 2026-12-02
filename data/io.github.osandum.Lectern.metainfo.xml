@@ -83,6 +83,16 @@
   </requires>
 
   <releases>
+    <release version="0.4.10" date="2026-12-02">
+      <description>
+        <p>
+          Remote images load again on macOS, where pressing Load in the
+          banner did nothing: Homebrew installs now include the library
+          Lectern fetches them with. Should that library ever be missing, each
+          remote image now says so instead of the button silently failing.
+        </p>
+      </description>
+    </release>
     <release version="0.4.9" date="2026-12-02">
       <description>
         <p>
