@@ -12,6 +12,16 @@
  * at compile time (-DLECTERN_PYTHON=...). Naming it as the program is what
  * makes Python find that venv's pyvenv.cfg, and with it Lectern and its
  * dependencies, exactly as if that python had been run.
+ *
+ * Link it with -Wl,-rpath,<Homebrew prefix>/lib (build-app.sh does). The
+ * GObject typelibs name their libraries by bare filename, which dyld looks
+ * up in the main executable's rpaths; Homebrew's python binary carries that
+ * rpath, and without it here every `from gi.repository import ...` fails.
+ *
+ * Running Lectern in the bundle's own executable is also what fixes the two
+ * GTK problems a prototype .app ran into (#45): with the process being
+ * Python.app, Finder's open event never reached do_open, and presenting a
+ * window re-activated the app in a loop. Neither happens from here.
  */
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>

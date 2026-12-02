@@ -8,7 +8,7 @@ import sys
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio
+from gi.repository import Adw, Gio, GLib
 
 from . import about
 from .window import LecternWindow
@@ -52,13 +52,29 @@ class LecternApplication(Adw.Application):
         # already-running instance via GApplication's default D-Bus
         # activation -- no window-reuse logic, by design (Papers/Evince
         # model: a second file always gets a second window).
+        self._opened = True
         for gfile in files:
             win = LecternWindow(application=self, gfile=gfile)
             win.present()
 
     def do_activate(self):
-        win = LecternWindow(application=self)
-        win.present()
+        # The empty window waits one main-loop turn, and isn't opened at all
+        # if a document arrived in the meantime. On macOS, Finder opening a
+        # document in Lectern.app starts it with no arguments -- so GApplication
+        # activates -- and delivers the document afterwards as an Apple event
+        # (GTK's application:openFiles: -> do_open). That event is already
+        # pending when the main loop first runs, ahead of a low-priority idle,
+        # so without the wait every document opened from Finder came with a
+        # spare empty window beside it.
+        self._opened = False
+        self.hold()  # an app with no windows yet would otherwise exit first
+        GLib.idle_add(self._activate_empty, priority=GLib.PRIORITY_LOW)
+
+    def _activate_empty(self):
+        if not self._opened:
+            LecternWindow(application=self).present()
+        self.release()
+        return GLib.SOURCE_REMOVE
 
     def _on_about(self, action, param):
         about.present(self.get_active_window(), APPLICATION_ID)
