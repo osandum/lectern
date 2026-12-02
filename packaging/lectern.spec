@@ -1,7 +1,7 @@
 %global desktop_id io.github.osandum.Lectern
 
 Name:           lectern
-Version:        0.4.8
+Version:        0.4.9
 Release:        %autorelease
 Summary:        A read-only, Papers-style GTK4/Libadwaita Markdown viewer
 

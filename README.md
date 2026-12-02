@@ -52,8 +52,13 @@ dnf install lectern
 brew install osandum/lectern/lectern
 ```
 
-There's no `.app` yet, so Finder can't open Markdown files with it; run
-`lectern` from the terminal.
+This also builds `Lectern.app`. To open Markdown files with it from Finder
+(it offers itself under **Open With**, without taking over as the default),
+link it into Applications:
+
+```sh
+ln -sf "$(brew --prefix lectern)/Lectern.app" /Applications/
+```
 
 No packaged builds yet for other distros — see "Running from source" below,
 or "Building the Flatpak" for a local Flatpak build (not yet published to
@@ -90,7 +95,8 @@ brew install gtk4 libadwaita pygobject3 librsvg
 ```
 
 then carry on from `source .venv/bin/activate` above. The desktop entry
-below is Linux-only; there is no `.app` bundle yet.
+below is Linux-only; `build-aux/macos/build-app.sh` builds a `Lectern.app`
+around the venv instead.
 
 To get a desktop entry with its icon:
 

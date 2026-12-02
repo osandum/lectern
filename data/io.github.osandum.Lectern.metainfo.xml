@@ -83,6 +83,15 @@
   </requires>
 
   <releases>
+    <release version="0.4.9" date="2026-12-02">
+      <description>
+        <p>
+          On macOS, Homebrew now installs a Lectern.app, so Markdown files
+          can be opened from Finder, and Lectern shows in the Dock under its
+          own name and icon rather than as Python.
+        </p>
+      </description>
+    </release>
     <release version="0.4.8" date="2026-11-30">
       <description>
         <p>
