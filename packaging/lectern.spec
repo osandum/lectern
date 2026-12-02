@@ -23,6 +23,8 @@ BuildRequires:  appstream
 Requires:       gtk4
 Requires:       libadwaita
 Requires:       python3-gobject
+# Remote images (fetched only on request) need libsoup 3's typelib.
+Requires:       libsoup3
 
 %description
 Lectern is a read-only, Papers-style Markdown viewer for GNOME: open a

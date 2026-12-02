@@ -150,3 +150,21 @@ def test_non_ascii_file_name_resolves(tmp_path):
     write_png(tmp_path / "skønne unger.png")
     renderer, _ = render("![x](<skønne unger.png>)\n", base_dir_for(tmp_path))
     assert renderer.images[0].texture is not None
+
+
+def test_without_libsoup_a_remote_image_fails_visibly(tmp_path, monkeypatch):
+    """libsoup 3 is a runtime dependency only the remote path needs, and
+    Homebrew's formula once shipped without it: gi raised out of the
+    banner's click handler, the banner stayed up and Load did nothing."""
+    import lectern.images as images
+
+    def no_soup():
+        raise ValueError("Namespace Soup not available")
+
+    monkeypatch.setattr(images, "_soup_session", no_soup)
+    renderer, _ = render("![r](https://example.invalid/x.png)\n", base_dir_for(tmp_path))
+    image = renderer.images[0]
+    image.load_remote()
+    assert image.texture is None
+    tooltip = image._placeholder.get_child().get_tooltip_text()
+    assert "libsoup" in tooltip

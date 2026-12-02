@@ -126,12 +126,21 @@ class ImageView(Gtk.Box):
         document when the banner's Load is pressed."""
         if not self.remote or self._texture is not None:
             return
+        try:
+            session = _soup_session()
+        except ValueError:
+            # gi's "Namespace Soup not available": libsoup 3 is an optional
+            # runtime dependency nothing else pulls in on Homebrew. Raising
+            # out of the banner's click handler used to leave the banner up
+            # and the click looking like it did nothing.
+            self._fail(_("Can’t fetch images: libsoup isn’t installed"))
+            return
         self._show_placeholder(_("Loading…"), "content-loading-symbolic")
         message = self._build_message()
         if message is None:
             self._fail(_("Bad image URL"))
             return
-        _soup_session().send_async(
+        session.send_async(
             message, GLib.PRIORITY_DEFAULT, None, self._on_remote_send, message
         )
 

@@ -89,7 +89,7 @@ PyGObject is built for, since a bare `python3` is Apple's, which can't see
 it:
 
 ```sh
-brew install gtk4 libadwaita pygobject3 librsvg
+brew install gtk4 libadwaita libsoup pygobject3 librsvg
 "$(brew --prefix "$(brew deps pygobject3 | grep '^python@')")/libexec/bin/python" \
     -m venv .venv --system-site-packages
 ```

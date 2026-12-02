@@ -169,7 +169,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install GTK4, libadwaita and PyGObject
-        run: brew install gtk4 libadwaita pygobject3 librsvg
+        run: brew install gtk4 libadwaita libsoup pygobject3 librsvg
 
       # The venv has to be made with the Python Homebrew's pygobject3 is
       # built for -- the runner's python3 is another one, and can't see it.
