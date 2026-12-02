@@ -114,5 +114,5 @@ modules:
       #     path: ..
       - type: git
         url: https://github.com/osandum/lectern.git
-        tag: v0.4.8
-        commit: 919bb9bf87db2c816e07f547b1c8cf97dae357a1
+        tag: v0.4.9
+        commit: 1d7faf7620a54efb7765c6f476306798f13f04ab
