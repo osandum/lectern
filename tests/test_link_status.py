@@ -154,3 +154,59 @@ def test_hovering_a_linked_diagram_node_shows_where_it_goes(tmp_path):
 def test_unlinked_diagram_gets_no_link_controllers(tmp_path):
     window = make_window(tmp_path, "```mermaid\nflowchart LR\n  A --> B\n```\n")
     assert not _controllers(window._diagrams[0], Gtk.GestureClick)
+
+
+class _RecordingApp:
+    def __init__(self):
+        self.opened = []
+
+    def open(self, files, hint):
+        self.opened.extend(f.get_uri() for f in files)
+
+
+def _follow(monkeypatch, tmp_path, href):
+    window = make_window(tmp_path, f"[x]({href})\n")
+    app = _RecordingApp()
+    launched = []
+    monkeypatch.setattr(window, "get_application", lambda: app)
+    monkeypatch.setattr(Gio.AppInfo, "launch_default_for_uri", lambda uri, ctx: launched.append(uri))
+    window._open_href(href)
+    return app.opened, launched
+
+
+def test_markdown_link_opens_in_lectern_not_the_default_handler(monkeypatch, tmp_path):
+    opened, launched = _follow(monkeypatch, tmp_path, "other.md")
+    assert opened == [f"file://{tmp_path}/other.md"]
+    assert launched == []
+
+
+def test_markdown_suffix_is_matched_case_insensitively(monkeypatch, tmp_path):
+    opened, launched = _follow(monkeypatch, tmp_path, "sub/Other.MARKDOWN")
+    assert opened == [f"file://{tmp_path}/sub/Other.MARKDOWN"]
+    assert launched == []
+
+
+def test_markdown_link_with_fragment_opens_the_file(monkeypatch, tmp_path):
+    opened, launched = _follow(monkeypatch, tmp_path, "other.md#sec")
+    assert opened == [f"file://{tmp_path}/other.md"]
+    assert launched == []
+
+
+def test_non_markdown_file_goes_to_the_default_handler(monkeypatch, tmp_path):
+    opened, launched = _follow(monkeypatch, tmp_path, "notes.txt")
+    assert opened == []
+    assert launched == [f"file://{tmp_path}/notes.txt"]
+
+
+def test_remote_markdown_goes_to_the_browser(monkeypatch, tmp_path):
+    opened, launched = _follow(monkeypatch, tmp_path, "https://example.com/README.md")
+    assert opened == []
+    assert launched == ["https://example.com/README.md"]
+
+
+def test_markdown_extension_known_to_the_platform_opens_in_lectern(monkeypatch, tmp_path):
+    # .mkd is registered for text/markdown by shared-mime-info; no list
+    # of our own names it.
+    opened, launched = _follow(monkeypatch, tmp_path, "notes.mkd")
+    assert opened == [f"file://{tmp_path}/notes.mkd"]
+    assert launched == []

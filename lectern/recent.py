@@ -10,10 +10,9 @@ has a small call surface, and so tests can pass their own manager
 """
 import gi
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, GLib
+from gi.repository import Gtk, Gio, GLib
 
 _MIME_TYPES = ("text/markdown", "text/x-markdown")
-_SUFFIXES = (".md", ".markdown")
 MAX_ITEMS = 10
 
 
@@ -53,10 +52,33 @@ def clear(*, manager=None):
     (manager or _default()).purge_items()
 
 
+def is_markdown_uri(uri):
+    """Whether a URI names a Markdown file, as the platform's own type
+    database guesses it from the name -- shared-mime-info on Linux, UTIs
+    on macOS -- so it takes every extension registered for Markdown, not
+    a list of our own. The name only, no I/O: it also answers for a file
+    that doesn't exist, and sniffing the content couldn't do better,
+    since Markdown is plain text with no signature to find.
+
+    The guess's "uncertain" flag is ignored: it is set for .md, which is
+    also a Mega Drive ROM's extension."""
+    if not uri:
+        return False
+    name = Gio.File.new_for_uri(uri).get_basename()
+    if not name:
+        return False
+    content_type, _uncertain = Gio.content_type_guess(name, None)
+    return Gio.content_type_is_a(content_type, _markdown_type())
+
+
+def _markdown_type():
+    return Gio.content_type_from_mime_type("text/markdown")
+
+
 def _is_markdown(info):
     if (info.get_mime_type() or "") in _MIME_TYPES:
         return True
-    return (info.get_uri() or "").lower().endswith(_SUFFIXES)
+    return is_markdown_uri(info.get_uri())
 
 
 def _recency(info):
