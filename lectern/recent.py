@@ -8,6 +8,8 @@ All Gtk.RecentManager use is funnelled through here so the rest of the app
 has a small call surface, and so tests can pass their own manager
 (Gtk.RecentManager(filename=...)) rather than touching the real store.
 """
+import functools
+
 import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GLib
@@ -71,7 +73,10 @@ def is_markdown_uri(uri):
     return Gio.content_type_is_a(content_type, _markdown_type())
 
 
+@functools.cache
 def _markdown_type():
+    # Cached: the recent-files filter asks once per item in a
+    # desktop-wide store that can hold a thousand.
     return Gio.content_type_from_mime_type("text/markdown")
 
 

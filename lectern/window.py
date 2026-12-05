@@ -31,6 +31,18 @@ _LINK_STATUS_CSS = """
 _link_status_css_displays = set()
 
 
+def _unescape(text):
+    """Percent-decode `text`, or return it unchanged when it doesn't
+    decode. GLib returns None for a malformed escape (%ZZ, %00) but
+    PyGObject *raises* for one that decodes to bytes that aren't UTF-8
+    (%FF), and markdown-it passes an author's own escapes through as
+    written, so a document can contain either."""
+    try:
+        return GLib.Uri.unescape_string(text) or text
+    except UnicodeDecodeError:
+        return text
+
+
 def _install_link_status_css(display):
     """Register the link-status stylesheet once per display, not once
     per window -- each window opened would otherwise stack another
@@ -646,16 +658,21 @@ class LecternWindow(Adw.ApplicationWindow):
         if href.startswith("#"):
             self._scroll_to_heading(href[1:])
             return
+        target = self._markdown_target(href)
+        if target is not None:
+            gfile, fragment = target
+            if self._document is not None and gfile.equal(self._document.gfile):
+                # This document, spelled as a file: scroll here, as a
+                # browser does, rather than open a second copy of it.
+                if fragment:
+                    self._scroll_to_heading(fragment)
+                return
+            if self.get_application() is not None:
+                self._open_document(gfile, fragment)
+                return
         target_uri = self._resolve_href(href)
         if not target_uri:
             return
-        if GLib.uri_parse_scheme(target_uri) == "file":
-            # An absolute file: href still carries its fragment;
-            # _resolve_href has already dropped a relative one's.
-            file_uri = target_uri.partition("#")[0]
-            if recent.is_markdown_uri(file_uri) and self.get_application() is not None:
-                self._open_document(Gio.File.new_for_uri(file_uri), href.partition("#")[2])
-                return
         try:
             Gio.AppInfo.launch_default_for_uri(target_uri, None)
         except GLib.Error:
@@ -670,6 +687,21 @@ class LecternWindow(Adw.ApplicationWindow):
         if fragment:
             window._scroll_to_heading_once_shown(fragment)
         window.present()
+        return window
+
+    def _markdown_target(self, href):
+        """(Gio.File, fragment) when `href` names a local Markdown file,
+        which Lectern opens itself; None for anything else. The fragment
+        is as written, still percent-encoded."""
+        target_uri = self._resolve_href(href)
+        if not target_uri or GLib.uri_parse_scheme(target_uri) != "file":
+            return None
+        # An absolute file: href still carries its fragment;
+        # _resolve_href has already dropped a relative one's.
+        file_uri = target_uri.partition("#")[0]
+        if not recent.is_markdown_uri(file_uri):
+            return None
+        return Gio.File.new_for_uri(file_uri), href.partition("#")[2]
 
     def _resolve_href(self, href):
         """The URI `_open_href` would hand to the system for this href:
@@ -688,7 +720,7 @@ class LecternWindow(Adw.ApplicationWindow):
         # path -- without decoding, a link to any file with a space or
         # a non-ASCII character in its name resolves to a file that
         # doesn't exist.
-        path = GLib.Uri.unescape_string(path) or path
+        path = _unescape(path)
         base_dir = self._document.gfile.get_parent() if self._document else None
         return base_dir.resolve_relative_path(path).get_uri() if base_dir else None
 
@@ -696,15 +728,21 @@ class LecternWindow(Adw.ApplicationWindow):
         """What the hover status shows for a link: the URI it will
         actually open (so a relative `../foo.md` reads as the file it
         resolves to, the way a browser shows the absolute URL), a bare
-        `#fragment` as written, both percent-decoded for reading."""
+        `#fragment` as written, both percent-decoded for reading. A
+        Markdown file keeps its fragment, since Lectern lands on that
+        section; anything else goes to the system without one."""
         if not href:
             return ""
         if href.startswith("#"):
-            return href
+            return _unescape(href)
+        target = self._markdown_target(href)
+        if target is not None:
+            gfile, fragment = target
+            return _unescape(gfile.get_uri() + (f"#{fragment}" if fragment else ""))
         uri = self._resolve_href(href)
         if not uri:
             return href
-        return GLib.Uri.unescape_string(uri) or uri
+        return _unescape(uri)
 
     def _on_table_link_activated(self, label, uri):
         self._open_href(uri)
@@ -763,7 +801,7 @@ class LecternWindow(Adw.ApplicationWindow):
             return
         # markdown-it percent-encodes the fragment it hands out ("#café"
         # arrives as "#caf%C3%A9"); heading slugs are kept as written.
-        slug = GLib.Uri.unescape_string(slug) or slug
+        slug = _unescape(slug)
         self._scroll_to_mark_name(self._renderer.heading_mark_name(slug))
 
     def _scroll_to_heading_once_shown(self, slug):

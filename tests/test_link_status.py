@@ -29,9 +29,15 @@ def test_absolute_url_is_shown_as_written(tmp_path):
 
 
 def test_relative_href_shows_the_file_it_resolves_to(tmp_path):
-    window = make_window(tmp_path, "[x](sub/other.md#sec)\n")
-    window._show_link_status("sub/other.md#sec")
-    assert window._link_status_label.get_text() == f"file://{tmp_path}/sub/other.md"
+    window = make_window(tmp_path, "[x](sub/notes.txt#sec)\n")
+    window._show_link_status("sub/notes.txt#sec")
+    assert window._link_status_label.get_text() == f"file://{tmp_path}/sub/notes.txt"
+
+
+def test_markdown_href_shows_the_section_a_click_lands_on(tmp_path):
+    window = make_window(tmp_path, "[x](sub/other.md#caf%C3%A9)\n")
+    window._show_link_status("sub/other.md#caf%C3%A9")
+    assert window._link_status_label.get_text() == f"file://{tmp_path}/sub/other.md#café"
 
 
 def test_percent_encoded_relative_href_resolves_to_the_decoded_file_name(tmp_path):
@@ -221,3 +227,73 @@ def test_percent_encoded_fragment_finds_its_heading(tmp_path):
     window._scroll_to_heading("caf%C3%A9")
     assert scrolled == [window._renderer.heading_mark_name("café")]
     assert scrolled[0] is not None
+
+
+def test_fragment_that_does_not_decode_to_utf8_is_looked_up_as_written(tmp_path):
+    # GLib raises, rather than returning None, for an escape decoding to
+    # bytes that aren't UTF-8; markdown-it passes an author's %FF through.
+    window = make_window(tmp_path, "# Top\n\n[x](#caf%FF)\n")
+    scrolled = []
+    window._scroll_to_mark_name = scrolled.append
+    window._scroll_to_heading("caf%FF")
+    assert scrolled == [None]
+    assert window._describe_href("#caf%FF") == "#caf%FF"
+
+
+def test_percent_encoded_fragment_is_shown_decoded(tmp_path):
+    window = make_window(tmp_path, "# Café\n\n[x](#café)\n")
+    assert window._describe_href("#caf%C3%A9") == "#café"
+
+
+def test_link_to_this_document_scrolls_here_instead_of_opening_it_again(monkeypatch, tmp_path):
+    window = make_window(tmp_path, "# Top\n\n## Install\n\n[x](doc.md#install)\n")
+    scrolled = []
+    monkeypatch.setattr(window, "_scroll_to_mark_name", scrolled.append)
+    opened, launched = [], []
+    monkeypatch.setattr(window, "get_application", lambda: object())
+    monkeypatch.setattr(window, "_open_document", lambda f, frag: opened.append(f))
+    monkeypatch.setattr(Gio.AppInfo, "launch_default_for_uri", lambda uri, ctx: launched.append(uri))
+    window._open_href("doc.md#install")
+    window._open_href("./doc.md")
+    assert scrolled == [window._renderer.heading_mark_name("install")]
+    assert opened == [] and launched == []
+
+
+def test_linked_document_opens_scrolled_to_its_section(tmp_path):
+    # The real thing, presented: a scroll asked for before the new view
+    # is mapped is dropped without a trace, so only a shown window and a
+    # running main loop can tell whether it landed.
+    filler = "\n\n".join(f"Paragraph {i} " + "words " * 40 for i in range(60))
+    (tmp_path / "other.md").write_text(f"# Top\n\n{filler}\n\n## Target\n\nhere\n\n{filler}\n")
+    window = make_window(tmp_path, "[x](other.md#target)\n")
+    opened = window._open_document(Gio.File.new_for_path(str(tmp_path / "other.md")), "target")
+    try:
+        view = opened._textview
+        adjustment = opened._scrolled.get_vadjustment()
+
+        def heading_line():
+            # Looked up afresh each time: the file watcher can still
+            # report the write above and reload, which swaps the buffer.
+            buffer = view.get_buffer()
+            mark = buffer.get_mark(opened._renderer.heading_mark_name("target"))
+            return view.get_line_yrange(buffer.get_iter_at_mark(mark))
+
+        context = GLib.MainContext.default()
+        # Until the (animated) scroll has come to rest: moved, then
+        # unchanged for a quarter of a second.
+        deadline = GLib.get_monotonic_time() + 5_000_000
+        last, still_since = None, None
+        while GLib.get_monotonic_time() < deadline:
+            context.iteration(context.pending())
+            value, now = adjustment.get_value(), GLib.get_monotonic_time()
+            if value != last:
+                last, still_since = value, now
+            elif value > 0 and now - still_since > 250_000 and heading_line().height > 0:
+                break
+            if not context.pending():
+                GLib.usleep(5_000)
+        heading_y = heading_line().y
+        assert adjustment.get_value() > 0
+        assert adjustment.get_value() <= heading_y < adjustment.get_value() + adjustment.get_page_size()
+    finally:
+        opened.destroy()
