@@ -638,9 +638,8 @@ class LecternWindow(Adw.ApplicationWindow):
         the renderer's own heading anchors instead of the filesystem. A
         `file.md#section` href gets its fragment stripped before the path
         part is resolved, so the file it names opens rather than a
-        literal (and nonexistent) "file.md#section" -- landing on that
-        file's own #section is less useful without renderer-to-renderer
-        wiring across windows, so isn't attempted here.
+        literal (and nonexistent) "file.md#section"; when that file opens
+        in Lectern, its new window then lands on the section.
         """
         if not href:
             return
@@ -650,14 +649,27 @@ class LecternWindow(Adw.ApplicationWindow):
         target_uri = self._resolve_href(href)
         if not target_uri:
             return
-        app = self.get_application()
-        if app is not None and GLib.uri_parse_scheme(target_uri) == "file" and recent.is_markdown_uri(target_uri):
-            app.open([Gio.File.new_for_uri(target_uri)], "")
-            return
+        if GLib.uri_parse_scheme(target_uri) == "file":
+            # An absolute file: href still carries its fragment;
+            # _resolve_href has already dropped a relative one's.
+            file_uri = target_uri.partition("#")[0]
+            if recent.is_markdown_uri(file_uri) and self.get_application() is not None:
+                self._open_document(Gio.File.new_for_uri(file_uri), href.partition("#")[2])
+                return
         try:
             Gio.AppInfo.launch_default_for_uri(target_uri, None)
         except GLib.Error:
             self._toast_overlay.add_toast(Adw.Toast(title=_("Couldn’t open link"), timeout=3))
+
+    def _open_document(self, gfile, fragment):
+        """Open a linked Markdown document in a window of its own -- one
+        window per file, as do_open does -- and land on `fragment`'s
+        heading. Built here rather than through Gio.Application.open,
+        which has nowhere to carry the fragment."""
+        window = LecternWindow(application=self.get_application(), gfile=gfile)
+        if fragment:
+            window._scroll_to_heading_once_shown(fragment)
+        window.present()
 
     def _resolve_href(self, href):
         """The URI `_open_href` would hand to the system for this href:
@@ -749,7 +761,25 @@ class LecternWindow(Adw.ApplicationWindow):
     def _scroll_to_heading(self, slug):
         if self._renderer is None:
             return
+        # markdown-it percent-encodes the fragment it hands out ("#café"
+        # arrives as "#caf%C3%A9"); heading slugs are kept as written.
+        slug = GLib.Uri.unescape_string(slug) or slug
         self._scroll_to_mark_name(self._renderer.heading_mark_name(slug))
+
+    def _scroll_to_heading_once_shown(self, slug):
+        """Scroll to a heading in a window about to be presented. Asked
+        any earlier, the scroll is lost without a trace, so it waits for
+        the view to be mapped -- which happens inside present(), so this
+        must be connected before that call -- then a main-loop turn."""
+        def scroll():
+            self._scroll_to_heading(slug)
+            return GLib.SOURCE_REMOVE
+
+        def on_map(view):
+            view.disconnect(handler)
+            GLib.idle_add(scroll)
+
+        handler = self._textview.connect("map", on_map)
 
     def _scroll_to_mark_name(self, mark_name):
         if not mark_name:

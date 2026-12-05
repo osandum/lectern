@@ -156,39 +156,33 @@ def test_unlinked_diagram_gets_no_link_controllers(tmp_path):
     assert not _controllers(window._diagrams[0], Gtk.GestureClick)
 
 
-class _RecordingApp:
-    def __init__(self):
-        self.opened = []
-
-    def open(self, files, hint):
-        self.opened.extend(f.get_uri() for f in files)
-
-
 def _follow(monkeypatch, tmp_path, href):
+    """Click `href` in a document: what opened in Lectern, as
+    (uri, fragment), and what went to the system's default handler."""
     window = make_window(tmp_path, f"[x]({href})\n")
-    app = _RecordingApp()
-    launched = []
-    monkeypatch.setattr(window, "get_application", lambda: app)
+    opened, launched = [], []
+    monkeypatch.setattr(window, "get_application", lambda: object())
+    monkeypatch.setattr(window, "_open_document", lambda f, frag: opened.append((f.get_uri(), frag)))
     monkeypatch.setattr(Gio.AppInfo, "launch_default_for_uri", lambda uri, ctx: launched.append(uri))
     window._open_href(href)
-    return app.opened, launched
+    return opened, launched
 
 
 def test_markdown_link_opens_in_lectern_not_the_default_handler(monkeypatch, tmp_path):
     opened, launched = _follow(monkeypatch, tmp_path, "other.md")
-    assert opened == [f"file://{tmp_path}/other.md"]
+    assert opened == [(f"file://{tmp_path}/other.md", "")]
     assert launched == []
 
 
 def test_markdown_suffix_is_matched_case_insensitively(monkeypatch, tmp_path):
     opened, launched = _follow(monkeypatch, tmp_path, "sub/Other.MARKDOWN")
-    assert opened == [f"file://{tmp_path}/sub/Other.MARKDOWN"]
+    assert opened == [(f"file://{tmp_path}/sub/Other.MARKDOWN", "")]
     assert launched == []
 
 
-def test_markdown_link_with_fragment_opens_the_file(monkeypatch, tmp_path):
+def test_markdown_link_with_fragment_opens_the_file_at_the_section(monkeypatch, tmp_path):
     opened, launched = _follow(monkeypatch, tmp_path, "other.md#sec")
-    assert opened == [f"file://{tmp_path}/other.md"]
+    assert opened == [(f"file://{tmp_path}/other.md", "sec")]
     assert launched == []
 
 
@@ -208,5 +202,22 @@ def test_markdown_extension_known_to_the_platform_opens_in_lectern(monkeypatch, 
     # .mkd is registered for text/markdown by shared-mime-info; no list
     # of our own names it.
     opened, launched = _follow(monkeypatch, tmp_path, "notes.mkd")
-    assert opened == [f"file://{tmp_path}/notes.mkd"]
+    assert opened == [(f"file://{tmp_path}/notes.mkd", "")]
     assert launched == []
+
+
+def test_absolute_file_uri_with_fragment_opens_the_file_at_the_section(monkeypatch, tmp_path):
+    opened, launched = _follow(monkeypatch, tmp_path, f"file://{tmp_path}/other.md#sec")
+    assert opened == [(f"file://{tmp_path}/other.md", "sec")]
+    assert launched == []
+
+
+def test_percent_encoded_fragment_finds_its_heading(tmp_path):
+    # markdown-it hands out "#caf%C3%A9" for `[x](#café)`; the heading's
+    # slug is "café" as written.
+    window = make_window(tmp_path, "# Café\n\n[x](#café)\n")
+    scrolled = []
+    window._scroll_to_mark_name = scrolled.append
+    window._scroll_to_heading("caf%C3%A9")
+    assert scrolled == [window._renderer.heading_mark_name("café")]
+    assert scrolled[0] is not None
