@@ -121,8 +121,11 @@ Tests assert tag placement on parsed-and-rendered buffers (e.g., parse `"hello *
 
 **Screenshots** (`data/screenshots/`) are generated from `demo.md` in that directory, and are referenced by the metainfo as raw.githubusercontent URLs, so renaming one breaks the metainfo. They are deliberately shot from a neutral path (`/tmp/lectern-demo/Documents`) rather than a home directory, since the headerbar shows the document's directory and these end up on a public store page.
 
+**The colour icon is generated**, not drawn: `build-aux/icon/generate.py` projects a 3D model of a lectern (`--yaw`/`--elev`/`--slope`) into flat-shaded polygons. Change the model, never the SVG. The symbolic icon is still hand-drawn, because no one-colour projection survived 16px (`ICON.md`).
+
 **Icon constraints, learned by testing rather than assumed** — worth not re-litigating:
 - The page is **portrait**. A landscape page above a stand reads as a *laptop* at 32px; four drafts failed this way before the shape was changed.
+- A page framed evenly by the board reads as a **monitor**, in 3D as much as face-on: the page sits flush with the board's top edge, the board showing at its sides.
 - The stand is **one flaring mass**, not a column and a foot. Thin slabs vanish at 32px and leave the page looking like a sign on a post.
 - In the symbolic variant the page must be an **outline**. Filled, it merges into the stand and the silhouette becomes one blob.
 - Always check a candidate at 32/48/64, not just at 128 — every one of the above only shows up small. Render through librsvg (what GTK uses), not ImageMagick's SVG delegate.
