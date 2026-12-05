@@ -50,6 +50,11 @@ def test_percent_encoded_relative_href_resolves_to_the_decoded_file_name(tmp_pat
     assert window._link_status_label.get_text() == f"file://{tmp_path}/my file.md"
 
 
+def test_href_with_an_escape_that_is_not_utf8_resolves_as_written(tmp_path):
+    window = make_window(tmp_path, "[x](a%FF.md)\n")
+    assert window._resolve_href("a%FF.md") == f"file://{tmp_path}/a%25FF.md"
+
+
 def test_fragment_is_shown_as_written_and_not_resolved(tmp_path):
     window = make_window(tmp_path, "# Top\n\n[x](#top)\n")
     assert window._resolve_href("#top") is None

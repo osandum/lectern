@@ -152,6 +152,16 @@ def test_non_ascii_file_name_resolves(tmp_path):
     assert renderer.images[0].texture is not None
 
 
+def test_src_with_an_escape_that_is_not_utf8_renders_its_alt_text(tmp_path):
+    # %FF decodes to a byte that isn't UTF-8: PyGObject raises rather
+    # than GLib returning None, and that used to stop the document
+    # opening at all (#53). Taken as written, it's just a missing file.
+    renderer, _ = render("![the alt text](pic%FF.png)\n", base_dir_for(tmp_path))
+    image = renderer.images[0]
+    assert image.texture is None
+    assert image.alt == "the alt text"
+
+
 def test_without_libsoup_a_remote_image_fails_visibly(tmp_path, monkeypatch):
     """libsoup 3 is a runtime dependency only the remote path needs, and
     Homebrew's formula once shipped without it: gi raised out of the

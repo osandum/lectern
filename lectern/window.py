@@ -10,7 +10,7 @@ from gi.repository import Gtk, Adw, Gio, GLib, Gdk, Pango
 
 from . import tags as tagdefs
 from .i18n import _, ngettext
-from .document import Document, DocumentLoadError
+from .document import Document, DocumentLoadError, unescape_destination
 from .renderer import MarkdownRenderer
 from .findbar import FindController
 from .zoom import ZoomController
@@ -29,18 +29,6 @@ _LINK_STATUS_CSS = """
 }
 """
 _link_status_css_displays = set()
-
-
-def _unescape(text):
-    """Percent-decode `text`, or return it unchanged when it doesn't
-    decode. GLib returns None for a malformed escape (%ZZ, %00) but
-    PyGObject *raises* for one that decodes to bytes that aren't UTF-8
-    (%FF), and markdown-it passes an author's own escapes through as
-    written, so a document can contain either."""
-    try:
-        return GLib.Uri.unescape_string(text) or text
-    except UnicodeDecodeError:
-        return text
 
 
 def _install_link_status_css(display):
@@ -720,7 +708,7 @@ class LecternWindow(Adw.ApplicationWindow):
         # path -- without decoding, a link to any file with a space or
         # a non-ASCII character in its name resolves to a file that
         # doesn't exist.
-        path = _unescape(path)
+        path = unescape_destination(path)
         base_dir = self._document.gfile.get_parent() if self._document else None
         return base_dir.resolve_relative_path(path).get_uri() if base_dir else None
 
@@ -734,15 +722,15 @@ class LecternWindow(Adw.ApplicationWindow):
         if not href:
             return ""
         if href.startswith("#"):
-            return _unescape(href)
+            return unescape_destination(href)
         target = self._markdown_target(href)
         if target is not None:
             gfile, fragment = target
-            return _unescape(gfile.get_uri() + (f"#{fragment}" if fragment else ""))
+            return unescape_destination(gfile.get_uri() + (f"#{fragment}" if fragment else ""))
         uri = self._resolve_href(href)
         if not uri:
             return href
-        return _unescape(uri)
+        return unescape_destination(uri)
 
     def _on_table_link_activated(self, label, uri):
         self._open_href(uri)
@@ -801,7 +789,7 @@ class LecternWindow(Adw.ApplicationWindow):
             return
         # markdown-it percent-encodes the fragment it hands out ("#café"
         # arrives as "#caf%C3%A9"); heading slugs are kept as written.
-        slug = _unescape(slug)
+        slug = unescape_destination(slug)
         self._scroll_to_mark_name(self._renderer.heading_mark_name(slug))
 
     def _scroll_to_heading_once_shown(self, slug):

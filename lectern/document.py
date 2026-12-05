@@ -13,6 +13,19 @@ class DocumentLoadError(Exception):
     pass
 
 
+def unescape_destination(text):
+    """Percent-decode a link or image destination, or return it unchanged
+    when it doesn't decode. markdown-it percent-encodes every destination
+    it emits (`<my file.md>` arrives as "my%20file.md") and passes an
+    author's own escapes through as written. GLib returns None for a
+    malformed escape (%ZZ, %00) but PyGObject *raises* for one that
+    decodes to bytes that aren't UTF-8 (%FF)."""
+    try:
+        return GLib.Uri.unescape_string(text) or text
+    except UnicodeDecodeError:
+        return text
+
+
 def make_parser():
     from markdown_it import MarkdownIt
     from mdit_py_plugins.footnote import footnote_plugin

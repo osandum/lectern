@@ -26,6 +26,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Gdk, Gio, GLib, Adw
 
 from .i18n import _
+from .document import unescape_destination
 
 # Remote fetches share one session per process. Created lazily so a
 # document with no remote images never constructs one at all.
@@ -72,7 +73,7 @@ def _resolve_local(src, base_dir):
     # markdown-it percent-encodes every destination (`<my pic.png>` arrives
     # as "my%20pic.png"), and a filesystem path wants it decoded -- the
     # same step window.py's _resolve_href takes for links.
-    src = GLib.Uri.unescape_string(src) or src
+    src = unescape_destination(src)
     if src.startswith("/"):
         return Gio.File.new_for_path(src)
     return base_dir.resolve_relative_path(src) if base_dir else None
