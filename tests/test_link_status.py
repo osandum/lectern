@@ -5,7 +5,10 @@ The window is realised but never presented -- iter geometry isn't needed,
 the hover handler is fed a resolved target directly through the same
 methods the motion controller calls.
 """
+import sys
+
 import gi
+import pytest
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gio, GLib, Graphene
@@ -209,6 +212,10 @@ def test_remote_markdown_goes_to_the_browser(monkeypatch, tmp_path):
     assert launched == ["https://example.com/README.md"]
 
 
+@pytest.mark.skipif(
+    sys.platform == "darwin",
+    reason="macOS's Markdown UTI declares only .md and .markdown, not .mkd",
+)
 def test_markdown_extension_known_to_the_platform_opens_in_lectern(monkeypatch, tmp_path):
     # .mkd is registered for text/markdown by shared-mime-info; no list
     # of our own names it.
