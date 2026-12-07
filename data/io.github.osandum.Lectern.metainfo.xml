@@ -83,6 +83,20 @@
   </requires>
 
   <releases>
+    <release version="0.4.11" date="2026-12-07">
+      <description>
+        <p>
+          A link to another Markdown file now opens it in Lectern, in a new
+          window, rather than in whatever the system hands Markdown to, and a
+          link to one of its sections lands on that section. A link to a
+          section of the same document scrolls to it in place.
+        </p>
+        <p>
+          A document whose image address contains a malformed escape now
+          opens instead of failing, and Lectern has a new icon.
+        </p>
+      </description>
+    </release>
     <release version="0.4.10" date="2026-12-02">
       <description>
         <p>
