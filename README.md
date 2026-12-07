@@ -60,6 +60,14 @@ link it into Applications:
 ln -sf "$(brew --prefix lectern)/Lectern.app" /Applications/
 ```
 
+To run the latest `main` instead of the last release, install with `--HEAD`,
+and update it with `--fetch-HEAD` (a plain `brew upgrade` leaves it alone):
+
+```sh
+brew install --HEAD osandum/lectern/lectern
+brew upgrade --fetch-HEAD lectern
+```
+
 No packaged builds yet for other distros — see "Running from source" below,
 or "Building the Flatpak" for a local Flatpak build (not yet published to
 Flathub).
