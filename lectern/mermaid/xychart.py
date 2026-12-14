@@ -23,8 +23,9 @@ doesn't match is a syntax error, as it is in mermaid. `_Db` then copies
 from the data when none is given, a series cut to the categories, the
 x positions of a series on a numeric axis.
 
-What isn't drawn is refused, not dropped: a horizontal chart, a legend
-(mermaid draws one for titled series) and data labels.
+What isn't drawn is refused, not dropped: a horizontal chart and data
+labels. The legend mermaid 11 draws for titled series is drawn, as its
+`ChartLegend` does: right of the plot, out of the plot's width.
 """
 import math
 import re
@@ -57,6 +58,11 @@ POINT_LABEL_OFFSET = 10.0
 BAR_WIDTH_TO_TICK_WIDTH = 0.7
 BAR_PADDING = 0.05
 MAX_OUTER_PADDING = 0.2     # of the axis length, for the end labels' overhang
+LEGEND_PX = 14.0
+LEGEND_PAD = 10.0
+LEGEND_MARKER = LEGEND_PX * 0.75            # a bar's square, a line's stroke length
+LEGEND_MARKER_GAP = LEGEND_PX * 0.35        # between marker and title
+LEGEND_ROW_GAP = LEGEND_PX * 0.5
 
 # The plot colours of each mermaid theme (themes/theme-*.js), used in turn
 # by the series that don't get one from `plotColorPalette`.
@@ -441,8 +447,6 @@ def parse(source):
         raise Invalid("no line or bar to plot")
     if chart.orientation == "horizontal":
         raise Unsupported("a horizontal xychart")
-    if chart.config.get("showLegend", True) and any(p.title for p in chart.plots):
-        raise Unsupported("a legend, for the titled series")
     if chart.config.get("showDataLabel"):
         raise Unsupported("data labels")
     return chart
@@ -706,6 +710,44 @@ class _Layout:
         top = y if vertical_pos == "top" else y - h / 2
         return sc.Text(left, top, w, h, string, scale=px / textlib.FONT_PX, color=color)
 
+    def legend_entries(self):
+        """The titled series, if the chart shows a legend."""
+        if not self.chart.config.get("showLegend", True):
+            return []
+        return [plot for plot in self.chart.plots if plot.title]
+
+    def legend_size(self, entries, width, height):
+        """ChartLegend.calculateSpace: (width, height), or no room at all
+        if it doesn't fit -- then mermaid draws no legend."""
+        if not entries:
+            return 0.0, 0.0
+        text_w = max(self.measure(plot.title, LEGEND_PX)[0] for plot in entries)
+        needed_w = LEGEND_PAD * 2 + LEGEND_MARKER + LEGEND_MARKER_GAP + text_w
+        needed_h = LEGEND_PAD * 2 + len(entries) * LEGEND_PX + (len(entries) - 1) * LEGEND_ROW_GAP
+        if needed_w > width or needed_h > height:
+            return 0.0, 0.0
+        return needed_w, needed_h
+
+    def legend_shapes(self, entries, left, top):
+        """One row per titled series, from (left, top) inside the padding:
+        a square for a bar, a stroke for a line, then the title. Markers
+        first and the titles after them, as mermaid groups them."""
+        markers, titles = [], []
+        for row, plot in enumerate(entries):
+            y = top + row * (LEGEND_PX + LEGEND_ROW_GAP)
+            color = _rgba(plot.color)
+            if plot.kind == "bar":
+                markers.append(sc.Rect(left, y, LEGEND_MARKER, LEGEND_MARKER, fill=color))
+            else:
+                middle = y + LEGEND_MARKER / 2
+                markers.append(sc.Line([(left, middle), (left + LEGEND_MARKER, middle)],
+                                       stroke=color, width=LINE_WIDTH))
+            titles.append(self.text(plot.title, LEGEND_PX, left + LEGEND_MARKER + LEGEND_MARKER_GAP,
+                                    y + LEGEND_MARKER / 2, "left", "middle"))
+        # Rects before paths, as mermaid's two marker groups come.
+        markers.sort(key=lambda shape: not isinstance(shape, sc.Rect))
+        return markers + titles
+
     def scene(self):
         chart = self.chart
         width, height = chart.width, chart.height
@@ -726,6 +768,11 @@ class _Layout:
         y_axis = _Axis(chart.y_axis, "left", self.measure)
         plot_x = y_axis.fit_left(available_w, available_h)
         available_w -= plot_x
+        # The legend is sized against the plot's first, reserved height,
+        # and then takes its width out of what the plot would have grown by.
+        legend = self.legend_entries()
+        legend_w, legend_h = self.legend_size(legend, available_w, chart_h)
+        available_w -= legend_w
         chart_w += max(available_w, 0)
         chart_h += max(available_h, 0)
 
@@ -765,6 +812,9 @@ class _Layout:
                 if label:
                     shapes.append(self.text(label, POINT_LABEL_PX, x, y - POINT_LABEL_OFFSET,
                                             "center", "middle", color=color))
+        if legend_w:
+            shapes += self.legend_shapes(legend, plot_x + chart_w + LEGEND_PAD,
+                                         plot_y + max((chart_h - legend_h) / 2, 0) + LEGEND_PAD)
         shapes += x_axis.shapes(self.text)
         shapes += y_axis.shapes(self.text)
         return sc.Scene(width, height, shapes, self.measurer.font_px).normalize()

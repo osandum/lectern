@@ -98,5 +98,10 @@
   "id": "lectern:y-axis-after-data",
   "origin": "lectern: a y range given after the series it ranges",
   "source": "xychart-beta\n    line [1, 5]\n    y-axis 0 --> 10\n"
+ },
+ {
+  "id": "lectern:legend",
+  "origin": "lectern: titled bar and line series, which get a legend, beside an untitled one",
+  "source": "xychart-beta\n    title \"Latency\"\n    x-axis [90d, 60d, 30d]\n    y-axis \"Seconds\" 0 --> 120\n    bar \"p95\" [112, 75, 90]\n    line \"average\" [48, 41, 52]\n    line [10, 20, 30]\n"
  }
 ]

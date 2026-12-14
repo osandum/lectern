@@ -1135,6 +1135,85 @@
     }
    ]
   },
+  "lectern:legend": {
+   "type": "xychart",
+   "orientation": "vertical",
+   "title": "Latency",
+   "xAxis": {
+    "type": "band",
+    "title": "",
+    "categories": [
+     "90d",
+     "60d",
+     "30d"
+    ]
+   },
+   "yAxis": {
+    "type": "linear",
+    "title": "Seconds",
+    "min": 0,
+    "max": 120
+   },
+   "plots": [
+    {
+     "type": "bar",
+     "title": "p95",
+     "color": "#ECECFF",
+     "data": [
+      [
+       "90d",
+       112
+      ],
+      [
+       "60d",
+       75
+      ],
+      [
+       "30d",
+       90
+      ]
+     ]
+    },
+    {
+     "type": "line",
+     "title": "average",
+     "color": "#8493A6",
+     "data": [
+      [
+       "90d",
+       48
+      ],
+      [
+       "60d",
+       41
+      ],
+      [
+       "30d",
+       52
+      ]
+     ]
+    },
+    {
+     "type": "line",
+     "title": "",
+     "color": "#FFC3A0",
+     "data": [
+      [
+       "90d",
+       10
+      ],
+      [
+       "60d",
+       20
+      ],
+      [
+       "30d",
+       30
+      ]
+     ]
+    }
+   ]
+  },
   "xychart.jison.spec.ts:45": {
    "error": "Parse error on line 1:"
   },

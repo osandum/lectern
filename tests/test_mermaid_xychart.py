@@ -152,8 +152,6 @@ def test_front_matter_is_still_a_fallback_for_the_other_families():
 @pytest.mark.parametrize("source", [
     "xychart-beta horizontal\n  bar [1, 2]\n",
     "---\nconfig:\n  xyChart:\n    chartOrientation: horizontal\n---\nxychart-beta\n  bar [1, 2]\n",
-    # Titled series get a legend in mermaid 11.
-    'xychart-beta\n  line "first" [1, 2]\n',
     "---\nconfig:\n  xyChart:\n    showDataLabel: true\n---\nxychart-beta\n  bar [1, 2]\n",
     # Text mermaid would show escaped.
     'xychart-beta\n  x-axis ["a < b", c]\n  bar [1, 2]\n',
@@ -161,12 +159,6 @@ def test_front_matter_is_still_a_fallback_for_the_other_families():
 def test_what_lectern_doesnt_draw_is_refused(source):
     with pytest.raises(Unsupported):
         mermaid.parse(source)
-
-
-def test_a_legend_turned_off_lets_titled_series_be_drawn():
-    source = ("---\nconfig:\n  xyChart:\n    showLegend: false\n---\n"
-              'xychart-beta\n  line "first" [1, 2]\n')
-    assert mermaid.parse(source).plots[0].title == "first"
 
 
 def test_uppercase_horizontal_stays_vertical_as_in_mermaid():
@@ -185,6 +177,15 @@ def test_what_mermaid_refuses_is_refused_as_mermaids(source):
 
 
 # -- drawing ---------------------------------------------------------------
+
+LEGEND = """xychart-beta
+    title "Latency"
+    x-axis [90d, 60d, 30d]
+    y-axis "Seconds" 0 --> 120
+    bar "p95" [112, 75, 90]
+    line "average" [48, 41, 52]
+    line [10, 20, 30]
+"""
 
 def test_a_line_runs_left_to_right_through_its_categories_evenly():
     scene = build(FIXTURE)
@@ -278,3 +279,37 @@ def test_paper_lays_the_chart_out_again_in_the_print_font(tmp_path):
         action=Gtk.PrintOperationAction.EXPORT, export_path=str(out))
     assert result == Gtk.PrintOperationResult.APPLY
     assert out.stat().st_size > 0
+
+
+def test_titled_series_get_a_legend_right_of_the_plot():
+    scene = build(LEGEND)
+    p95, average = text(scene, "p95"), text(scene, "average")
+    # In series order, the untitled one left out.
+    assert p95.y < average.y
+    assert [t for t in texts(scene) if t in ("p95", "average")] == ["p95", "average"]
+    plot_right = text(scene, "30d").x + text(scene, "30d").w / 2
+    assert p95.x > plot_right and average.x == pytest.approx(p95.x)
+    # A square for the bar, a short stroke for the line, each left of its
+    # title and level with it.
+    square = [r for r in bars(scene) if r.w == r.h == pytest.approx(xychart.LEGEND_MARKER)]
+    assert len(square) == 1 and square[0].x + square[0].w < p95.x
+    assert middle_y(square[0]) == pytest.approx(middle_y(p95))
+    [stroke] = [line for line in series(scene) if len(line.points) == 2]
+    assert stroke.points[1][0] < average.x
+    assert stroke.points[0][1] == pytest.approx(middle_y(average))
+    assert stroke.stroke == series(scene)[0].stroke
+
+
+def test_the_legend_is_centred_on_the_plot_and_narrows_it():
+    with_legend = build(LEGEND)
+    without = build(LEGEND.replace('"p95" ', "").replace('"average" ', ""))
+    right = lambda scene: text(scene, "30d").x + text(scene, "30d").w / 2
+    assert right(with_legend) < right(without)
+    top, bottom = middle_y(text(with_legend, "120")), middle_y(text(with_legend, "0"))
+    rows = (middle_y(text(with_legend, "p95")) + middle_y(text(with_legend, "average"))) / 2
+    assert abs(rows - (top + bottom) / 2) < xychart.LEGEND_PX
+
+
+def test_show_legend_false_hides_it():
+    scene = build("---\nconfig:\n  xyChart:\n    showLegend: false\n---\n" + LEGEND)
+    assert "p95" not in texts(scene) and "average" not in texts(scene)
