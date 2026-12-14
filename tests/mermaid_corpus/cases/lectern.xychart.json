@@ -103,5 +103,30 @@
   "id": "lectern:legend",
   "origin": "lectern: titled bar and line series, which get a legend, beside an untitled one",
   "source": "xychart-beta\n    title \"Latency\"\n    x-axis [90d, 60d, 30d]\n    y-axis \"Seconds\" 0 --> 120\n    bar \"p95\" [112, 75, 90]\n    line \"average\" [48, 41, 52]\n    line [10, 20, 30]\n"
+ },
+ {
+  "id": "lectern:y-axis-after-semicolon",
+  "origin": "lectern: `y-axis` lexed in the axis state a `;` leaves behind",
+  "source": "xychart-beta\n    x-axis [a, b]; y-axis 0 --> 10\n    line [1, 2]\n"
+ },
+ {
+  "id": "lectern:escaped-palette",
+  "origin": "lectern: a palette with a JSON escape in its front matter string",
+  "source": "---\nconfig:\n  themeVariables:\n    xyChart:\n      plotColorPalette: \"\\u0023ff0000, #00ff00\"\n---\nxychart-beta\n    line [1, 2]\n    line [2, 1]\n"
+ },
+ {
+  "id": "lectern:yaml-only-boolean",
+  "origin": "lectern: `True`, a boolean in js-yaml's JSON schema too, which Lectern refuses",
+  "source": "---\nconfig:\n  xyChart:\n    showLegend: False\n---\nxychart-beta\n    line \"a\" [1, 2]\n"
+ },
+ {
+  "id": "lectern:neo-theme",
+  "origin": "lectern: the neo theme's plot colours, base's",
+  "source": "%%{init: {\"theme\": \"neo\"}}%%\nxychart-beta\n    bar [1, 2]\n"
+ },
+ {
+  "id": "lectern:huge-height",
+  "origin": "lectern: a canvas height Lectern refuses to lay out",
+  "source": "---\nconfig:\n  xyChart:\n    height: 9e9\n---\nxychart-beta\n    line [1, 2]\n"
  }
 ]

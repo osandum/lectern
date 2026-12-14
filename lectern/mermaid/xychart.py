@@ -73,6 +73,14 @@ _THEME_PALETTES = {
     "forest": "#CDE498,#FF6B6B,#A0D2DB,#D7BDE2,#F0F0F0,#FFC3A0,#7FD8BE,#FF9A8B,#FAF3E0,#FFF176",
     "neutral": "#EEE,#6BB8E4,#8ACB88,#C7ACD6,#E8DCC2,#FFB2A8,#FFF380,#7E8D91,#FFD8B1,#FAF3E0",
 }
+# The neo and redux themes take theirs from base.
+for _theme in ("neo", "neo-dark", "redux", "redux-dark", "redux-color", "redux-dark-color"):
+    _THEME_PALETTES[_theme] = _THEME_PALETTES["base"]
+
+# The largest canvas a chart's config may ask for, in mermaid's pixels.
+# Mermaid takes any number; Lectern would size a widget, a print block and
+# a clipboard image by it.
+MAX_SIZE = 10000.0
 
 # -- the lexer --------------------------------------------------------------
 
@@ -80,12 +88,17 @@ _THEME_PALETTES = {
 # its order and numbering. `action` is "push:<state>", "pop" or None; a
 # rule without a token is skipped. Rule 26 is a markdown-string rule that
 # jison mangled into a pattern that can't match, so it is left out.
-_NUMBER = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)"
+# The mermaid version the rules below were transcribed from; the test
+# against recorded/xychart-lexer.json holds them to it.
+MERMAID = "11.17.2"
+
+# `\d` in JavaScript is ASCII; in Python it is any decimal digit.
+_NUMBER = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
 _RULES = {
     0: (r"%%(?!\{)[^\n]*", None, None),
     1: (r"[^\}]%%[^\n]*", None, None),
-    2: (r"\r?\n", "pop", "NEWLINE"),
-    3: (r"\r?\n", "pop", "NEWLINE"),
+    2: (r"(\r?\n)", "pop", "NEWLINE"),
+    3: (r"(\r?\n)", "pop", "NEWLINE"),
     4: (r"[\n\r]+", None, "NEWLINE"),
     5: (r"%%[^\n]*", None, None),
     6: (r"title\b", None, "title"),
@@ -129,16 +142,20 @@ _RULES = {
     45: (r";", None, "SEMI"),
     46: (r"\Z", None, "EOF"),
 }
-_COMPILED = {index: (re.compile(pattern, re.I), action, token)
+# Case-insensitive, as jison's lexer is, except rule 32's letters: in a
+# JavaScript regex without the `u` flag, /[A-Za-z]/i stays ASCII, where
+# Python's re.I would also take `ſ` and the Kelvin sign.
+_COMPILED = {index: (re.compile(pattern, 0 if index == 32 else re.I), action, token)
              for index, (pattern, action, token) in _RULES.items()}
-_COMMON = [0, 1, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22]
 _TAIL = list(range(30, 47))
+# The rules each state has active, as compiled (rule 26 left out).
 _STATES = {
-    "INITIAL": _COMMON + [27] + _TAIL,
-    "axis_data": [0, 1, 2] + _COMMON[2:12] + [19, 20, 21, 22, 24, 27] + _TAIL,
-    "axis_band_data": _COMMON + [25, 27] + _TAIL,
-    "data": [0, 1, 3] + _COMMON[2:] + [23, 27] + _TAIL,
-    "data_inner": _COMMON + [24, 25, 27] + _TAIL,
+    "INITIAL": [0, 1, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22, 27] + _TAIL,
+    "axis_data": [0, 1, 2, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 27]
+    + _TAIL,
+    "axis_band_data": [0, 1, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22, 25, 27] + _TAIL,
+    "data": [0, 1, 3, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22, 23, 27] + _TAIL,
+    "data_inner": [0, 1, 4, 5, 6, 7, 9, 11, 14, 15, 16, 17, 18, 21, 22, 24, 25, 27] + _TAIL,
     "string": [28, 29],
     "acc_title": [8],
     "acc_descr": [10],
@@ -388,18 +405,40 @@ class XYChart:
         self.x_axis = x_axis        # {"type": "band", title, categories} or "linear", min, max
         self.y_axis = y_axis        # {"type": "linear", title, min, max}
         self.plots = plots
-        self.width = _number(config.get("width"), WIDTH)
-        self.height = _number(config.get("height"), HEIGHT)
-        self.reserved = _number(config.get("plotReservedSpacePercent"), PLOT_RESERVED_PERCENT)
+        self.width = _bounded(config, "width", WIDTH, MAX_SIZE)
+        self.height = _bounded(config, "height", HEIGHT, MAX_SIZE)
+        self.reserved = _bounded(config, "plotReservedSpacePercent", PLOT_RESERVED_PERCENT,
+                                 100.0, allow_zero=True)
         self.show_title = bool(config.get("showTitle", True))
+        self.x_config = _axis_config(config.get("xAxis"))
+        self.y_config = _axis_config(config.get("yAxis"))
 
     def build_scene(self, measurer):
         return _Layout(self, measurer).scene()
 
 
-def _number(value, default):
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) \
-        else default
+def _bounded(config, key, default, high, allow_zero=False):
+    """A size from the config: a finite number above 0 (or at it, with
+    `allow_zero`) and at most `high`. Anything else is refused rather than
+    laid out: a chart a billion pixels tall has nowhere to go."""
+    if key not in config:
+        return default
+    value = config[key]
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value) or not (0 <= value <= high) \
+            or (value == 0 and not allow_zero):
+        raise Unsupported(f"an xychart {key} of {value!r}")
+    return float(value)
+
+
+# What each axis shows, mermaid's defaults (XYChartAxisConfig).
+_AXIS_SHOWS = ("showLabel", "showTick", "showAxisLine", "showTitle")
+
+
+def _axis_config(config):
+    """An axis's show switches (all on by default), from its config."""
+    config = config if isinstance(config, dict) else {}
+    return {key: bool(config.get(key, True)) for key in _AXIS_SHOWS}
 
 
 def _merge(base, over):
@@ -418,7 +457,11 @@ def read(source):
     it, drawable or not. Raises Unsupported (Invalid where mermaid's
     parser refuses it too)."""
     matter = front_matter(source)
-    config = _merge(matter.get("config") or {}, parse_init(source))
+    # extractFrontMatter: `if (parsed.config)`, so a false one is none.
+    front_config = matter.get("config") or {}
+    if not isinstance(front_config, dict):
+        raise Unsupported("front matter config that isn't a mapping")
+    config = _merge(front_config, parse_init(source))
     chart_config = config.get("xyChart") if isinstance(config.get("xyChart"), dict) else {}
     theme_vars = config.get("themeVariables") if isinstance(config.get("themeVariables"), dict) \
         else {}
@@ -428,12 +471,14 @@ def read(source):
                               _THEME_PALETTES.get(theme, _THEME_PALETTES["default"]))
     if not isinstance(palette, str):
         raise Unsupported("a plotColorPalette that isn't a string")
+    # extractFrontMatter: `if (parsed.title) title.toString()`. Only a
+    # string is read here; an empty one, or none, is no title.
     title = matter.get("title")
-    if isinstance(title, bool) or not isinstance(title, (str, int, float)):
-        title = ""
+    if title is not None and not isinstance(title, str):
+        raise Unsupported("a front matter title that isn't a string")
     db = _Db([color.strip() for color in palette.split(",")],
              "horizontal" if chart_config.get("chartOrientation") == "horizontal" else "vertical",
-             _sanitized(title if isinstance(title, str) else _js_number(title)))
+             _sanitized(title or ""))
     _Parser(_lex(preprocess(source)), db).parse()
     return XYChart(db.title, db.orientation, db.x, db.y, db.plots, chart_config)
 
@@ -449,6 +494,13 @@ def parse(source):
         raise Unsupported("a horizontal xychart")
     if chart.config.get("showDataLabel"):
         raise Unsupported("data labels")
+    # A vertical chart turns only its x labels, and only by an angle in
+    # [-90, 90]; any other is drawn level.
+    rotation = (chart.config.get("xAxis") or {}).get("labelRotation", 0) \
+        if isinstance(chart.config.get("xAxis"), dict) else 0
+    if isinstance(rotation, (int, float)) and not isinstance(rotation, bool) \
+            and rotation != 0 and -90 <= rotation <= 90:
+        raise Unsupported("turned x-axis labels")
     return chart
 
 
@@ -535,8 +587,9 @@ class _Axis:
     """mermaid's BaseAxis with its band or linear scale, for the two
     positions a vertical chart uses: "bottom" (x) and "left" (y)."""
 
-    def __init__(self, data, position, measure):
+    def __init__(self, data, config, position, measure):
         self.data = data
+        self.config = config        # its show switches (_axis_config)
         self.position = position
         self.measure = measure
         self.title = data["title"]
@@ -589,21 +642,25 @@ class _Axis:
         return low + (number - d0) / (d1 - d0) * (high - low)
 
     def fit_bottom(self, width, height):
+        """calculateSpaceIfDrawnHorizontally: the height the axis takes,
+        each part shown if its config asks for it and it fits."""
+        shows = self.config
         available = height
-        if available > AXIS_LINE_WIDTH:
+        if shows["showAxisLine"] and available > AXIS_LINE_WIDTH:
             available -= AXIS_LINE_WIDTH
             self.show_line = True
-        label_w, label_h = self.label_size()
-        self.outer = min(label_w / 2, MAX_OUTER_PADDING * width)
-        needed = label_h + LABEL_PAD * 2
-        self.label_h = label_h
-        if needed <= available:
-            available -= needed
-            self.show_label = True
-        if available >= TICK_LENGTH:
+        if shows["showLabel"]:
+            label_w, label_h = self.label_size()
+            self.outer = min(label_w / 2, MAX_OUTER_PADDING * width)
+            needed = label_h + LABEL_PAD * 2
+            self.label_h = label_h
+            if needed <= available:
+                available -= needed
+                self.show_label = True
+        if shows["showTick"] and available >= TICK_LENGTH:
             self.show_tick = True
             available -= TICK_LENGTH
-        if self.title:
+        if shows["showTitle"] and self.title:
             _w, self.title_h = self.measure(self.title, AXIS_TITLE_PX)
             needed = self.title_h + AXIS_TITLE_PAD * 2
             if needed <= available:
@@ -613,20 +670,23 @@ class _Axis:
         return self.box[3]
 
     def fit_left(self, width, height):
+        """calculateSpaceIfDrawnVertical: the width the axis takes."""
+        shows = self.config
         available = width
-        if available > AXIS_LINE_WIDTH:
+        if shows["showAxisLine"] and available > AXIS_LINE_WIDTH:
             available -= AXIS_LINE_WIDTH
             self.show_line = True
-        label_w, label_h = self.label_size()
-        self.outer = min(label_h / 2, MAX_OUTER_PADDING * height)
-        needed = label_w + LABEL_PAD * 2
-        if needed <= available:
-            available -= needed
-            self.show_label = True
-        if available >= TICK_LENGTH:
+        if shows["showLabel"]:
+            label_w, label_h = self.label_size()
+            self.outer = min(label_h / 2, MAX_OUTER_PADDING * height)
+            needed = label_w + LABEL_PAD * 2
+            if needed <= available:
+                available -= needed
+                self.show_label = True
+        if shows["showTick"] and available >= TICK_LENGTH:
             self.show_tick = True
             available -= TICK_LENGTH
-        if self.title:
+        if shows["showTitle"] and self.title:
             _w, self.title_h = self.measure(self.title, AXIS_TITLE_PX)
             needed = self.title_h + AXIS_TITLE_PAD * 2
             if needed <= available:
@@ -763,9 +823,9 @@ class _Layout:
         plot_y = title_h
         available_h -= title_h
 
-        x_axis = _Axis(chart.x_axis, "bottom", self.measure)
+        x_axis = _Axis(chart.x_axis, chart.x_config, "bottom", self.measure)
         available_h -= x_axis.fit_bottom(available_w, available_h)
-        y_axis = _Axis(chart.y_axis, "left", self.measure)
+        y_axis = _Axis(chart.y_axis, chart.y_config, "left", self.measure)
         plot_x = y_axis.fit_left(available_w, available_h)
         available_w -= plot_x
         # The legend is sized against the plot's first, reserved height,

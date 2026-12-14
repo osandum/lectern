@@ -313,3 +313,137 @@ def test_the_legend_is_centred_on_the_plot_and_narrows_it():
 def test_show_legend_false_hides_it():
     scene = build("---\nconfig:\n  xyChart:\n    showLegend: false\n---\n" + LEGEND)
     assert "p95" not in texts(scene) and "average" not in texts(scene)
+
+
+# -- review follow-ups -----------------------------------------------------
+
+def test_y_axis_is_a_keyword_in_the_state_a_semicolon_leaves():
+    chart = mermaid.parse("xychart-beta\n  x-axis [a, b]; y-axis 0 --> 10\n  line [1, 2]\n")
+    assert (chart.y_axis["min"], chart.y_axis["max"]) == (0, 10)
+
+
+@pytest.mark.parametrize("source", [
+    "xychart-beta\n  x-axis [\u017fa, b]\n  line [1, 2]\n",     # long s: not ASCII [A-Za-z]
+    "xychart-beta\n  line [1, \u0663]\n",                        # an Arabic-Indic 3: not [0-9]
+])
+def test_letters_and_digits_are_ascii_as_in_javascript(source):
+    with pytest.raises(Invalid):
+        mermaid.parse(source)
+
+
+@pytest.mark.parametrize("setting", [
+    "width: 0", "width: -5", "height: 9e9", "height: 10001", "width: .inf",
+    "plotReservedSpacePercent: 101", "plotReservedSpacePercent: -1", 'width: "700"',
+])
+def test_a_canvas_out_of_range_is_refused(setting):
+    with pytest.raises(Unsupported):
+        mermaid.parse(f"---\nconfig:\n  xyChart:\n    {setting}\n---\nxychart-beta\n  line [1, 2]\n")
+
+
+def test_a_canvas_in_range_is_honoured():
+    chart = mermaid.parse("---\nconfig:\n  xyChart:\n    width: 10000\n    height: 300\n"
+                          "    plotReservedSpacePercent: 0\n---\nxychart-beta\n  line [1, 2]\n")
+    assert (chart.width, chart.height, chart.reserved) == (10000, 300, 0)
+
+
+def test_a_huge_scene_neither_sizes_a_huge_widget_nor_breaks_copying():
+    from lectern import clipboard
+    from lectern.mermaid.view import MAX_WIDGET_PX, DiagramView
+    for size in (9e9, float("inf")):
+        scene = sc.Scene(size, size, [], textlib.FONT_PX)
+        view = DiagramView(scene, mermaid.ui_font())
+        assert view.get_content_width() == view.get_content_height() == MAX_WIDGET_PX
+        assert clipboard._diagram_data_uri(view) is None
+
+
+@pytest.mark.parametrize("matter", [
+    "config: 5",
+    "title: 5",
+    "title: true",
+])
+def test_front_matter_of_the_wrong_kind_is_refused(matter):
+    with pytest.raises(Unsupported):
+        mermaid.parse(f"---\n{matter}\n---\nxychart-beta\n  line [1, 2]\n")
+
+
+def test_a_front_matter_title_is_a_title_and_an_empty_one_none():
+    assert mermaid.parse("---\ntitle: Sales\n---\nxychart-beta\n  line [1, 2]\n").title == "Sales"
+    assert mermaid.parse('---\ntitle: ""\nconfig:\n---\nxychart-beta\n  line [1, 2]\n').title == ""
+    # A title statement still wins, as it is parsed after.
+    assert mermaid.parse("---\ntitle: Sales\n---\nxychart-beta\n  title Q1\n  line [1, 2]\n"
+                         ).title == "Q1"
+
+
+def test_front_matter_reads_only_what_js_yaml_reads_the_same_way():
+    assert front_matter('---\na: "x\\u0041\\n\\/"\nb: -1.5e3\nc: hello world\nd: null\n---\n') == \
+        {"a": "xA\n/", "b": -1500.0, "c": "hello world", "d": None}
+
+
+@pytest.mark.parametrize("value", [
+    # Escapes YAML reads and JSON doesn't, or reads differently.
+    r'"\x41"', r'"\e"', r'"\ud800"', r'"\N"',
+    # The other spellings js-yaml's JSON schema gives a null, a boolean
+    # or a number.
+    "True", "FALSE", "~", "Null", "0x1F", "0o17", "+1", "01", ".5", "1.", ".inf", "-.Inf",
+    ".nan", "1_000", "1e400",
+    # A mapping in disguise.
+    "b: c", "b:",
+])
+def test_front_matter_refuses_what_js_yaml_could_read_otherwise(value):
+    with pytest.raises(Unsupported):
+        front_matter(f"---\na: {value}\n---\n")
+
+
+@pytest.mark.parametrize("matter", ["a: 1\na: 2", '"a\\"b": 1', "a:\n  b: 1\n  b: 2"])
+def test_front_matter_refuses_duplicate_and_escaped_keys(matter):
+    with pytest.raises(Unsupported):
+        front_matter(f"---\n{matter}\n---\n")
+
+
+def test_front_matter_reading_is_linear_in_a_long_line():
+    import time
+    started = time.monotonic()
+    for line in ("a:" + " " * 40000 + "b", "a" + " " * 40000 + "x", "a" + " " * 40000 + ":",
+                 "a: " + "b " * 20000 + "#", " " * 40000 + "#"):
+        try:
+            front_matter(f"---\n{line}\n---\n")
+        except Unsupported:
+            pass
+    assert time.monotonic() - started < 1.0
+
+
+def test_the_neo_and_redux_themes_take_base_colours():
+    for theme in ("neo", "neo-dark", "redux", "redux-dark", "redux-color", "redux-dark-color"):
+        chart = mermaid.parse(f'%%{{init: {{"theme": "{theme}"}}}}%%\nxychart-beta\n  bar [1]\n')
+        assert chart.plots[0].color == "#FFF4DD"
+
+
+def _with_axes(x_axis="", y_axis=""):
+    return ("---\nconfig:\n  xyChart:\n"
+            + (f"    xAxis:\n      {x_axis}\n" if x_axis else "")
+            + (f"    yAxis:\n      {y_axis}\n" if y_axis else "")
+            + "---\n" + FIXTURE.split("---\n", 2)[2])
+
+
+def test_axis_parts_can_be_switched_off():
+    full = build(FIXTURE)
+    assert "Jun14" not in texts(build(_with_axes(x_axis="showLabel: false")))
+    assert "900" not in texts(build(_with_axes(y_axis="showLabel: false")))
+    assert "Issues" not in texts(build(_with_axes(y_axis="showTitle: false")))
+    # Ticks and axis lines are the black (role-coloured) lines.
+    axis_lines = lambda scene: [line for line in lines(scene) if line not in series(scene)]
+    no_ticks = build(_with_axes(x_axis="showTick: false"))
+    assert len(axis_lines(no_ticks)) == len(axis_lines(full)) - 4
+    no_line = build(_with_axes(y_axis="showAxisLine: false"))
+    assert len(axis_lines(no_line)) == len(axis_lines(full)) - 1
+    # The room they took goes to the plot: without its labels, the x axis
+    # takes less height, so the plot reaches further down.
+    lowest = lambda scene: max(y for line in series(scene) for _x, y in line.points)
+    assert lowest(build(_with_axes(x_axis="showLabel: false"))) > lowest(full)
+
+
+def test_turned_x_labels_are_refused_and_an_angle_mermaid_ignores_is_not():
+    with pytest.raises(Unsupported):
+        mermaid.parse(_with_axes(x_axis="labelRotation: 45"))
+    assert mermaid.parse(_with_axes(x_axis="labelRotation: 120"))
+    assert mermaid.parse(_with_axes(y_axis="labelRotation: 45"))

@@ -1214,6 +1214,193 @@
     }
    ]
   },
+  "lectern:y-axis-after-semicolon": {
+   "type": "xychart",
+   "orientation": "vertical",
+   "title": "",
+   "xAxis": {
+    "type": "band",
+    "title": "",
+    "categories": [
+     "a",
+     "b"
+    ]
+   },
+   "yAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 0,
+    "max": 10
+   },
+   "plots": [
+    {
+     "type": "line",
+     "title": "",
+     "color": "#ECECFF",
+     "data": [
+      [
+       "a",
+       1
+      ],
+      [
+       "b",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  "lectern:escaped-palette": {
+   "type": "xychart",
+   "orientation": "vertical",
+   "title": "",
+   "xAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "yAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "plots": [
+    {
+     "type": "line",
+     "title": "",
+     "color": "#ff0000",
+     "data": [
+      [
+       "1",
+       1
+      ],
+      [
+       "2",
+       2
+      ]
+     ]
+    },
+    {
+     "type": "line",
+     "title": "",
+     "color": "#00ff00",
+     "data": [
+      [
+       "1",
+       2
+      ],
+      [
+       "2",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  "lectern:yaml-only-boolean": {
+   "type": "xychart",
+   "orientation": "vertical",
+   "title": "",
+   "xAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "yAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "plots": [
+    {
+     "type": "line",
+     "title": "a",
+     "color": "#ECECFF",
+     "data": [
+      [
+       "1",
+       1
+      ],
+      [
+       "2",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  "lectern:neo-theme": {
+   "type": "xychart",
+   "orientation": "vertical",
+   "title": "",
+   "xAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "yAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "plots": [
+    {
+     "type": "bar",
+     "title": "",
+     "color": "#FFF4DD",
+     "data": [
+      [
+       "1",
+       1
+      ],
+      [
+       "2",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  "lectern:huge-height": {
+   "type": "xychart",
+   "orientation": "vertical",
+   "title": "",
+   "xAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "yAxis": {
+    "type": "linear",
+    "title": "",
+    "min": 1,
+    "max": 2
+   },
+   "plots": [
+    {
+     "type": "line",
+     "title": "",
+     "color": "#ECECFF",
+     "data": [
+      [
+       "1",
+       1
+      ],
+      [
+       "2",
+       2
+      ]
+     ]
+    }
+   ]
+  },
   "xychart.jison.spec.ts:45": {
    "error": "Parse error on line 1:"
   },

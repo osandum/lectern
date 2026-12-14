@@ -339,11 +339,13 @@ def _diagram_data_uri(view):
     import cairo
     from . import mermaid
     from . import tags as tagdefs
-    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, math.ceil(scene.width), math.ceil(scene.height))
-    cr = cairo.Context(surface)
-    cr.set_source_rgb(1, 1, 1)
-    cr.paint()
     try:
+        # Inside the try too: cairo refuses a surface too big to allocate.
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, math.ceil(scene.width),
+                                     math.ceil(scene.height))
+        cr = cairo.Context(surface)
+        cr.set_source_rgb(1, 1, 1)
+        cr.paint()
         mermaid.draw.draw_scene(cr, scene, tagdefs.diagram_palette(dark=False), mermaid.ui_font())
     except Exception:
         # Same reasoning as printing.py's _diagram_block: a diagram

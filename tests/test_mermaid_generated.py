@@ -48,9 +48,45 @@ def test_everything_recorded_comes_from_the_pinned_mermaid():
     pinned = json.loads((CORPUS / "record" / "package.json").read_text())["dependencies"]["mermaid"]
     for path in (CORPUS / "recorded").glob("*.json"):
         assert json.loads(path.read_text())["mermaid"] == pinned, path.name
-    from lectern.mermaid import _flowchart_lexer, _state_lexer
+    from lectern.mermaid import _flowchart_lexer, _state_lexer, xychart
     assert _flowchart_lexer.MERMAID == pinned
     assert _state_lexer.MERMAID == pinned
+    assert xychart.MERMAID == pinned
+
+
+# Where xychart.py's hand transcription is spelled differently from what
+# jison compiled, on purpose: the same match, in Python's terms.
+_XYCHART_RESPELLED = {
+    8: r"^(?:(?!\n||)*[^\n]*)",       # `(?!\\n||)*`: a lookahead that never holds, taken zero times
+    10: r"^(?:(?!\n||)*[^\n]*)",
+    24: r"^(?:[+-]?(?:\d+(?:\.\d+)?|\.\d+))",     # JavaScript's \d is ASCII
+    46: r"^(?:$)",                     # JavaScript's $ without the m flag is \Z
+}
+
+
+def test_the_xychart_lexer_is_mermaids_rule_for_rule():
+    """xychart.py's lexer is transcribed by hand from mermaid's compiled
+    one; this holds every rule and every state's rule list to the
+    recording (record/lexer_rules.mjs)."""
+    from lectern.mermaid import xychart
+    recorded = json.loads((CORPUS / "recorded" / "xychart-lexer.json").read_text())
+    rules = recorded["rules"]
+    # Rule 26 is a markdown-string rule jison mangled past matching.
+    assert "`" in rules[26] and 26 not in xychart._RULES
+    assert sorted(xychart._RULES) == [i for i in range(len(rules)) if i != 26]
+    for index, (pattern, _action, _token) in xychart._RULES.items():
+        expected = _XYCHART_RESPELLED.get(index, rules[index])
+        if index in _XYCHART_RESPELLED:
+            assert rules[index] == expected, index
+        else:
+            assert "^(?:" + pattern + ")" == rules[index], index
+    assert xychart._STATES == {
+        state: [rule for rule in condition["rules"] if rule != 26]
+        for state, condition in recorded["conditions"].items()
+        if state not in ("md_string", "title")}
+    # The two states mermaid declares and never enters have no rules.
+    assert recorded["conditions"]["title"]["rules"] == []
+    assert recorded["conditions"]["md_string"]["rules"] == []
 
 
 def test_the_tables_load_only_when_a_diagram_is_parsed():

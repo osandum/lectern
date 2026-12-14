@@ -8,6 +8,8 @@ Nodes the source linked with `click` are hit-tested here, through the same
 scale the drawing uses; window.py adds the click and hover controllers,
 the way it does for a linked image.
 """
+import math
+
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -17,6 +19,18 @@ from .. import tags as tagdefs
 from . import draw as drawlib
 
 MARGIN = 6
+
+
+# The largest a diagram widget is made, either way. A parser should have
+# refused anything near it; this is the backstop, so a scene that slipped
+# through can't size a widget past what GTK and cairo can hold.
+MAX_WIDGET_PX = 20000
+
+
+def _widget_px(length):
+    if not math.isfinite(length):
+        return MAX_WIDGET_PX
+    return max(1, min(MAX_WIDGET_PX, round(length)))
 
 
 class DiagramView(Gtk.DrawingArea):
@@ -81,8 +95,8 @@ class DiagramView(Gtk.DrawingArea):
 
     def _apply_size(self):
         scale = self._scale
-        self.set_content_width(max(1, round(self._scene.width * scale)))
-        self.set_content_height(max(1, round(self._scene.height * scale)))
+        self.set_content_width(_widget_px(self._scene.width * scale))
+        self.set_content_height(_widget_px(self._scene.height * scale))
         self.queue_draw()
 
     def _draw(self, area, cr, width, height, *_args):
