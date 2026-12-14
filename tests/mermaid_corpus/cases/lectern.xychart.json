@@ -1,0 +1,102 @@
+[
+ {
+  "id": "lectern:fixture-1",
+  "origin": "lectern: two line charts with unquoted two-word categories and a palette in front matter (titles anonymized)",
+  "source": "---\nconfig:\n  themeVariables:\n    xyChart:\n      plotColorPalette: \"#d9534f, #2b7bba\"\n---\nxychart-beta\n    title \"first repository – open issues\"\n    x-axis [Jun 14, Jun 28, Jul 12, Jul 26, Aug 9, Aug 23, Sep 6, Sep 20, Oct 4, Oct 18, Nov 1, Nov 15, Nov 29, Dec 13]\n    y-axis \"Issues\" 0 --> 900\n    line [451, 462, 486, 483, 489, 389, 451, 507, 337, 425, 483, 618, 775, 799]\n    line [29, 23, 27, 30, 29, 34, 49, 43, 39, 46, 52, 57, 50, 82]\n"
+ },
+ {
+  "id": "lectern:fixture-2",
+  "origin": "lectern: two line charts with unquoted two-word categories and a palette in front matter (titles anonymized)",
+  "source": "---\nconfig:\n  themeVariables:\n    xyChart:\n      plotColorPalette: \"#d9534f, #2b7bba\"\n---\nxychart-beta\n    title \"second repository – open issues\"\n    x-axis [Jun 14, Jun 28, Jul 12, Jul 26, Aug 9, Aug 23, Sep 6, Sep 20, Oct 4, Oct 18, Nov 1, Nov 15, Nov 29, Dec 13]\n    y-axis \"Issues\" 0 --> 300\n    line [289, 289, 288, 288, 288, 245, 241, 252, 54, 56, 62, 68, 81, 98]\n    line [1, 1, 1, 1, 1, 4, 5, 10, 6, 4, 2, 3, 10, 12]\n"
+ },
+ {
+  "id": "lectern:mermaid-docs-example",
+  "origin": "lectern: the example in mermaid's xychart docs, bars and a line on one band axis",
+  "source": "xychart-beta\n    title \"Sales Revenue\"\n    x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]\n    y-axis \"Revenue (in $)\" 4000 --> 11000\n    bar [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]\n    line [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]\n"
+ },
+ {
+  "id": "lectern:init-palette",
+  "origin": "lectern: a palette from an init directive, and the default theme's colours after it runs out",
+  "source": "%%{init: {\"themeVariables\": {\"xyChart\": {\"plotColorPalette\": \"#ff0000\"}}}}%%\nxychart-beta\n    bar [1, 2, 3]\n    line [3, 2, 1]\n"
+ },
+ {
+  "id": "lectern:theme-palette",
+  "origin": "lectern: a theme's own plot colours",
+  "source": "%%{init: {\"theme\": \"dark\"}}%%\nxychart-beta\n    bar [1, 2, 3]\n    line [3, 2, 1]\n"
+ },
+ {
+  "id": "lectern:auto-ranges",
+  "origin": "lectern: no axes given, so x is 1..n and y the data's own range",
+  "source": "xychart\n    line [3, -2, 7.5]\n    bar [1, 2, 3, 4, 5]\n"
+ },
+ {
+  "id": "lectern:numeric-x",
+  "origin": "lectern: a numeric x axis spreading each series over it",
+  "source": "xychart-beta\n    x-axis \"Time\" 0 --> 10\n    y-axis \"Load\"\n    line [1, 4, 2, 8, 5]\n"
+ },
+ {
+  "id": "lectern:short-series",
+  "origin": "lectern: a series shorter than the categories, and one longer",
+  "source": "xychart-beta\n    x-axis [a, b, c, d]\n    line [1, 2]\n    bar [1, 2, 3, 4, 5, 6]\n"
+ },
+ {
+  "id": "lectern:semicolons",
+  "origin": "lectern: statements ended by `;`, which leaves the lexer in the axis state",
+  "source": "xychart-beta\n    x-axis [Q1, Q2]; title Q3 2024\n    line [1, 2]\n"
+ },
+ {
+  "id": "lectern:uppercase-orientation",
+  "origin": "lectern: HORIZONTAL is lexed but setOrientation compares it as written",
+  "source": "xychart-beta HORIZONTAL\n    line [1, 2]\n"
+ },
+ {
+  "id": "lectern:horizontal",
+  "origin": "lectern: a horizontal chart",
+  "source": "xychart-beta horizontal\n    bar [1, 2]\n"
+ },
+ {
+  "id": "lectern:horizontal-config",
+  "origin": "lectern: a horizontal chart, asked for in front matter",
+  "source": "---\nconfig:\n  xyChart:\n    chartOrientation: horizontal\n---\nxychart-beta\n    bar [1, 2]\n"
+ },
+ {
+  "id": "lectern:trailing-comment",
+  "origin": "lectern: a comment after a statement",
+  "source": "xychart-beta\n    line [1, 2] %% the first series\n"
+ },
+ {
+  "id": "lectern:keyword-in-title",
+  "origin": "lectern: an unquoted title holding a keyword is a syntax error",
+  "source": "xychart-beta\n    title A bar chart\n    bar [1, 2]\n"
+ },
+ {
+  "id": "lectern:point-labels",
+  "origin": "lectern: labelled points on a line",
+  "source": "xychart-beta\n    x-axis [a, b, c]\n    line [10 \"low\", 20, 30 \"high\"]\n"
+ },
+ {
+  "id": "lectern:titled-series",
+  "origin": "lectern: titled series, which mermaid 11 gives a legend",
+  "source": "xychart-beta\n    line \"first\" [1, 2]\n    bar \"second\" [2, 1]\n"
+ },
+ {
+  "id": "lectern:no-legend",
+  "origin": "lectern: titled series with the legend turned off",
+  "source": "---\nconfig:\n  xyChart:\n    showLegend: false\n---\nxychart-beta\n    line \"first\" [1, 2]\n    bar \"second\" [2, 1]\n"
+ },
+ {
+  "id": "lectern:no-plots",
+  "origin": "lectern: axes but nothing to plot",
+  "source": "xychart-beta\n    x-axis [a, b]\n    y-axis 0 --> 10\n"
+ },
+ {
+  "id": "lectern:duplicate-categories",
+  "origin": "lectern: a category given twice",
+  "source": "xychart-beta\n    x-axis [a, a, b]\n    bar [1, 2, 3]\n"
+ },
+ {
+  "id": "lectern:y-axis-after-data",
+  "origin": "lectern: a y range given after the series it ranges",
+  "source": "xychart-beta\n    line [1, 5]\n    y-axis 0 --> 10\n"
+ }
+]

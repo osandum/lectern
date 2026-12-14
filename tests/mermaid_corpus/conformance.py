@@ -21,6 +21,7 @@ prints where each family stands.
 """
 import html
 import json
+import math
 import os
 import pathlib
 import re
@@ -32,7 +33,7 @@ HERE = pathlib.Path(__file__).parent
 # e.g. to check documents of your own without them going near the
 # repository. The tests always use this one.
 CORPUS = pathlib.Path(os.environ.get("MERMAID_CORPUS", HERE))
-FAMILIES = ("flowchart", "sequence", "class", "er", "state")
+FAMILIES = ("flowchart", "sequence", "class", "er", "state", "xychart")
 
 
 def cases(family):
@@ -385,12 +386,59 @@ def lectern_state(source):
     }
 
 
+def mermaid_xychart(result):
+    """A recorded xychart in the plain form: its axes and its series, each
+    paired with its x positions and coloured. Text is compared as stored,
+    since mermaid's chart draws it as it stands (Lectern refuses the text
+    that would show otherwise)."""
+    if "error" in result:
+        return None
+    if "plots" not in result:
+        return {"type": result["type"]}
+    return {
+        "orientation": result["orientation"],
+        "title": result["title"],
+        "x": result["xAxis"],
+        "y": result["yAxis"],
+        "plots": [{"type": p["type"], "title": p["title"], "color": p["color"],
+                   "data": p["data"], "labels": p.get("pointLabels")} for p in result["plots"]],
+    }
+
+
+def _json_axis(axis):
+    """An axis as JSON records it: a y range still open, at plus and minus
+    infinity before any data, comes out null."""
+    return {key: None if isinstance(value, float) and math.isinf(value) else value
+            for key, value in axis.items()}
+
+
+def lectern_xychart(source):
+    """Lectern's reading of the chart, before what drawing refuses (a
+    chart with nothing to plot, a horizontal one, a legend): mermaid's
+    parser reads those, and Lectern should read them the same way."""
+    from lectern.mermaid import xychart
+    from lectern.mermaid.common import Unsupported
+    try:
+        chart = xychart.read(source)
+    except Unsupported:
+        return None
+    return {
+        "orientation": chart.orientation,
+        "title": chart.title,
+        "x": _json_axis(chart.x_axis),
+        "y": _json_axis(chart.y_axis),
+        "plots": [{"type": p.kind, "title": p.title, "color": p.color, "data": p.data,
+                   "labels": p.point_labels} for p in chart.plots],
+    }
+
+
 COMPARE = {
     "flowchart": (mermaid_flowchart, lectern_flowchart),
     "sequence": (mermaid_sequence, lectern_sequence),
     "class": (mermaid_class, lectern_class),
     "er": (mermaid_er, lectern_er),
     "state": (mermaid_state, lectern_state),
+    "xychart": (mermaid_xychart, lectern_xychart),
 }
 
 

@@ -93,6 +93,12 @@ def preprocess(source):
     return text + "\n"
 
 
+def without_front_matter(source):
+    """`source` less its `---` front matter, if it has any."""
+    text = source.replace("\r\n", "\n").replace("\r", "\n")
+    return _FRONT_MATTER_RE.sub("", text, count=1)
+
+
 def decode_entities(text):
     """Undo preprocess's entity encoding, back to mermaid's own `#name;`
     spelling -- which label drawing decodes (text.label_markup)."""
@@ -131,6 +137,89 @@ def parse_init(source):
         if isinstance(value, dict):
             settings.update(value)
     return settings
+
+
+_YAML_KEY_RE = re.compile(
+    r"""^(?P<indent> *)(?P<key>"[^"]*"|'[^']*'|(?![-?] )[^\s#'"{\[\]}|>&*!%@`][^:#]*?)"""
+    r"""\s*:(?:\s+(?P<value>.*?))?\s*$""")
+_YAML_COMMENT_RE = re.compile(r"(?:^|\s+)#.*$")
+_YAML_INT_RE = re.compile(r"-?(?:0|[1-9][0-9]*)")
+_YAML_FLOAT_RE = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?")
+
+
+def front_matter(source):
+    """The mapping in a diagram's `---` front matter, or {} if it has none.
+
+    Only the YAML people write there is read: nested `key: value` blocks
+    of plain or quoted scalars, resolved as js-yaml's JSON schema does
+    (mermaid's). Anything more -- lists, flow collections, block
+    scalars, anchors -- raises Unsupported, rather than drawing the
+    diagram without settings that may change what it says.
+    """
+    match = _FRONT_MATTER_RE.match(source.replace("\r\n", "\n").replace("\r", "\n"))
+    if not match:
+        return {}
+    root = {}
+    stack = []                  # (indent, mapping) of each open block
+    pending = None              # (indent, mapping, key) of a key with no value yet
+    for line in match.group(1).split("\n"):
+        if not _YAML_COMMENT_RE.sub("", line).strip():
+            continue
+        found = _YAML_KEY_RE.match(line)
+        if not found or "\t" in line:
+            raise Unsupported(f"front matter Lectern can't read: {line.strip()!r}")
+        indent = len(found.group("indent"))
+        if not stack:
+            stack.append((indent, root))
+        if pending is not None and indent > pending[0]:
+            child = pending[1][pending[2]] = {}
+            stack.append((indent, child))
+        pending = None
+        while len(stack) > 1 and indent < stack[-1][0]:
+            stack.pop()
+        if indent != stack[-1][0]:
+            raise Unsupported(f"front matter Lectern can't read: {line.strip()!r}")
+        mapping = stack[-1][1]
+        key = found.group("key")
+        if key[0] in "\"'":
+            key = key[1:-1]
+        value = _YAML_COMMENT_RE.sub("", found.group("value") or "").strip()
+        if not value:
+            mapping[key] = None
+            pending = (indent, mapping, key)
+        else:
+            mapping[key] = _yaml_scalar(found.group("value"))
+    return root
+
+
+def _yaml_scalar(text):
+    """One scalar value, quoted or plain, its trailing comment dropped."""
+    rest = ""
+    if text[0] == '"':
+        quoted = re.match(r'"(?:[^"\\]|\\.)*"', text)
+        rest = text[quoted.end():] if quoted else "?"
+        value = json.loads(quoted.group()) if quoted else None
+    elif text[0] == "'":
+        quoted = re.match(r"'(?:[^']|'')*'", text)
+        rest = text[quoted.end():] if quoted else "?"
+        value = quoted.group()[1:-1].replace("''", "'") if quoted else None
+    else:
+        plain = _YAML_COMMENT_RE.sub("", text).strip()
+        if plain[0] in "[]{}|>&*!%@`" or plain in ("-", "?") or plain[:2] in ("- ", "? "):
+            rest = "?"
+        elif plain == "null":
+            value = None
+        elif plain in ("true", "false"):
+            value = plain == "true"
+        elif _YAML_INT_RE.fullmatch(plain):
+            value = int(plain)
+        elif _YAML_FLOAT_RE.fullmatch(plain):
+            value = float(plain)
+        else:
+            value = plain
+    if _YAML_COMMENT_RE.sub("", rest).strip():
+        raise Unsupported(f"front matter Lectern can't read: {text!r}")
+    return value
 
 
 def curve_setting(source, section, default):

@@ -28,7 +28,8 @@ from . import flowchart
 from . import sequence
 from . import state
 from . import text as textlib
-from .common import Invalid, Unsupported
+from . import xychart
+from .common import Invalid, Unsupported, without_front_matter
 from .view import DiagramView
 
 # First word of the source -> the module that parses that diagram type.
@@ -39,9 +40,16 @@ _PARSERS = {
     "classdiagram": entities.parse_class,
     "erdiagram": entities.parse_er,
     "statediagram": state.parse,
+    "xychart-beta": xychart.parse,
+    "xychart": xychart.parse,
 }
 
 SUPPORTED_TYPES = tuple(sorted(_PARSERS))
+
+# The types whose parser reads front matter (its title and config). For
+# the others it stays a reason to fall back: drawn without it, a diagram
+# could lose a title or a setting it was given.
+_READS_FRONT_MATTER = {"xychart-beta", "xychart"}
 
 
 def _first_word(source):
@@ -59,7 +67,10 @@ def _first_word(source):
 def parse(source):
     """Mermaid source -> a diagram model with a `build_scene(measurer)`.
     Raises Unsupported for anything this package doesn't draw."""
-    parser = _PARSERS.get(_first_word(source))
+    word = _first_word(source)
+    if word == "---" and _first_word(without_front_matter(source)) in _READS_FRONT_MATTER:
+        word = _first_word(without_front_matter(source))
+    parser = _PARSERS.get(word)
     if parser is None:
         raise Unsupported(f"unsupported diagram type {_first_word(source)!r}")
     return parser(source)

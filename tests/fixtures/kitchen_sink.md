@@ -313,6 +313,17 @@ stateDiagram-v2
     Failed --> [*]
 ```
 
+An xychart, with bars and a line over named categories:
+
+```mermaid
+xychart-beta
+    title "Documents opened"
+    x-axis [Mon, Tue, Wed, Thu, Fri]
+    y-axis "Documents" 0 --> 40
+    bar [12, 18, 25, 31, 22]
+    line [10, 15, 20, 28, 26]
+```
+
 A diagram type this viewer doesn't draw falls back to the code block, so
 the source stays readable rather than being silently dropped:
 
