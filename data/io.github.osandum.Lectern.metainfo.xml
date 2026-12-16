@@ -83,6 +83,15 @@
   </requires>
 
   <releases>
+    <release version="0.4.12" date="2026-12-16">
+      <description>
+        <p>
+          Mermaid xycharts are now drawn instead of shown as code: bar and
+          line charts, upright or horizontal, with titles, legends and the
+          colours GitHub gives them in light and dark.
+        </p>
+      </description>
+    </release>
     <release version="0.4.11" date="2026-12-07">
       <description>
         <p>
