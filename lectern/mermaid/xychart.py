@@ -77,6 +77,10 @@ _THEME_PALETTES = {
 for _theme in ("neo", "neo-dark", "redux", "redux-dark", "redux-color", "redux-dark-color"):
     _THEME_PALETTES[_theme] = _THEME_PALETTES["base"]
 
+# The themes whose colours follow the page: GitHub gives a chart that names
+# no theme `default` on a light page and `dark` on a dark one.
+_PAGE_THEMES = ("default", "dark")
+
 # The largest canvas a chart's config may ask for, in mermaid's pixels.
 # Mermaid takes any number; Lectern would size a widget, a print block and
 # a clipboard image by it.
@@ -319,8 +323,9 @@ def _sanitized(text):
 class _Db:
     """mermaid's xychartDb: what the statements leave behind."""
 
-    def __init__(self, palette, orientation, title):
+    def __init__(self, palette, dark_palette, orientation, title):
         self.palette = palette
+        self.dark_palette = dark_palette    # for a dark page, or None
         self.orientation = orientation
         self.title = title
         self.x = {"type": "band", "title": "", "categories": []}
@@ -367,32 +372,36 @@ class _Db:
         step = (high - low) / (len(values) - 1)
         return [[_js_number(low + i * step), value] for i, value in enumerate(values)]
 
-    def _color(self):
+    def _add(self, plot):
         index = len(self.plots)
-        return self.palette[0 if index == 0 else index % len(self.palette)]
+        plot.color = self.palette[index % len(self.palette)]
+        if self.dark_palette:
+            plot.dark_color = self.dark_palette[index % len(self.dark_palette)]
+        self.plots.append(plot)
 
     def add_line(self, title, points):
         labels = [_sanitized(label) if label else "" for _value, label in points]
-        plot = Plot("line", _sanitized(title), self._color(),
+        plot = Plot("line", _sanitized(title),
                     self._with_categories([value for value, _label in points]))
         if any(labels):
             plot.point_labels = labels
-        self.plots.append(plot)
+        self._add(plot)
 
     def add_bar(self, title, points):
-        self.plots.append(Plot("bar", _sanitized(title), self._color(),
-                               self._with_categories([value for value, _label in points])))
+        self._add(Plot("bar", _sanitized(title),
+                       self._with_categories([value for value, _label in points])))
 
 
 # -- the model --------------------------------------------------------------
 
 class Plot:
-    __slots__ = ("kind", "title", "color", "data", "point_labels")
+    __slots__ = ("kind", "title", "color", "dark_color", "data", "point_labels")
 
-    def __init__(self, kind, title, color, data):
+    def __init__(self, kind, title, data):
         self.kind = kind            # "line" or "bar"
         self.title = title
-        self.color = color          # as written in the palette, e.g. "#d9534f"
+        self.color = None           # as written in the palette, e.g. "#d9534f"
+        self.dark_color = None      # the theme's own for a dark page, if it has one
         self.data = data            # [[x, y]]: a category, or a number as mermaid spells it
         self.point_labels = None    # a line's per-point labels, if any are given
 
@@ -466,9 +475,10 @@ def read(source):
     theme_vars = config.get("themeVariables") if isinstance(config.get("themeVariables"), dict) \
         else {}
     theme_chart = theme_vars.get("xyChart") if isinstance(theme_vars.get("xyChart"), dict) else {}
-    theme = config.get("theme") if isinstance(config.get("theme"), str) else "default"
-    palette = theme_chart.get("plotColorPalette",
-                              _THEME_PALETTES.get(theme, _THEME_PALETTES["default"]))
+    theme = config.get("theme")
+    if not isinstance(theme, str) or theme not in _THEME_PALETTES:
+        theme = "default"
+    palette = theme_chart.get("plotColorPalette", _THEME_PALETTES[theme])
     if not isinstance(palette, str):
         raise Unsupported("a plotColorPalette that isn't a string")
     # extractFrontMatter: `if (parsed.title) title.toString()`. Only a
@@ -476,7 +486,10 @@ def read(source):
     title = matter.get("title")
     if title is not None and not isinstance(title, str):
         raise Unsupported("a front matter title that isn't a string")
-    db = _Db([color.strip() for color in palette.split(",")],
+    dark_palette = None
+    if "plotColorPalette" not in theme_chart and theme in _PAGE_THEMES:
+        dark_palette = _THEME_PALETTES["dark"].split(",")
+    db = _Db([color.strip() for color in palette.split(",")], dark_palette,
              "horizontal" if chart_config.get("chartOrientation") == "horizontal" else "vertical",
              _sanitized(title or ""))
     _Parser(_lex(preprocess(source)), db).parse()
@@ -746,6 +759,13 @@ def _rgba(color):
     return (rgba.red, rgba.green, rgba.blue, rgba.alpha)
 
 
+def _plot_color(plot):
+    """The author's colour, or the theme's pair of them."""
+    if plot.dark_color is None:
+        return _rgba(plot.color)
+    return sc.PageColor(_rgba(plot.color), _rgba(plot.dark_color))
+
+
 class _Layout:
     """Orchestrator.calculateVerticalSpace, then the drawable elements of
     each component in mermaid's order: title, plots, x axis, y axis."""
@@ -795,7 +815,7 @@ class _Layout:
         markers, titles = [], []
         for row, plot in enumerate(entries):
             y = top + row * (LEGEND_PX + LEGEND_ROW_GAP)
-            color = _rgba(plot.color)
+            color = _plot_color(plot)
             if plot.kind == "bar":
                 markers.append(sc.Rect(left, y, LEGEND_MARKER, LEGEND_MARKER, fill=color))
             else:
@@ -851,7 +871,7 @@ class _Layout:
                                     "center", "middle"))
         bottom = plot_y + chart_h
         for plot in chart.plots:
-            color = _rgba(plot.color)
+            color = _plot_color(plot)
             points = [(x_axis.scale(x), y_axis.scale(y)) for x, y in plot.data]
             if plot.kind == "bar":
                 bar_w = min(x_axis.outer * 2, x_axis.tick_distance()) * (1 - BAR_PADDING)

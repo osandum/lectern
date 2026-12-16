@@ -23,8 +23,10 @@ DASH_PATTERN = [4.0, 3.0]
 
 def _set_color(cr, palette, color):
     """`color` is a role, looked up in the palette, or a colour the
-    diagram spelled out, as (r, g, b, a)."""
-    if isinstance(color, tuple):
+    diagram spelled out, as (r, g, b, a), or a theme's `PageColor`."""
+    if isinstance(color, sc.PageColor):
+        cr.set_source_rgba(*(color.dark if styles.is_dark(palette[sc.PAGE]) else color.light))
+    elif isinstance(color, tuple):
         cr.set_source_rgba(*styles.for_page(color, palette[sc.PAGE], palette[sc.FG]))
     else:
         cr.set_source_rgb(*palette[color])

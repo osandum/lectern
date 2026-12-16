@@ -8,6 +8,7 @@ draw into a light window, a dark window and a print job without being
 laid out again -- the same split tags.py maintains between a tag's shape
 and its palette.
 """
+from typing import NamedTuple
 
 # Roles a shape can paint with. Kept as plain strings rather than an enum
 # so a scene stays trivially inspectable in tests.
@@ -24,7 +25,13 @@ PAGE = "page"            # what the diagram is drawn on; never painted itself
 # Anywhere a role goes, an (r, g, b, a) tuple may stand instead: a colour
 # the diagram's author spelled out (flowchart `classDef`/`style`). It is
 # drawn as written on a light page and adapted on a dark one
-# (styles.for_page).
+# (styles.for_page). A `PageColor` may too: a colour a mermaid theme chose,
+# which has one for each kind of page, both drawn as they are.
+
+
+class PageColor(NamedTuple):
+    light: tuple        # (r, g, b, a)
+    dark: tuple
 
 
 class Rect:

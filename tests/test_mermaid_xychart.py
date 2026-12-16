@@ -101,6 +101,30 @@ def test_the_palette_comes_from_front_matter_or_a_directive_else_the_theme():
     assert themed.plots[0].color == "#3498db"
 
 
+def painted_bar(source, dark):
+    """The colour the first bar comes out in on a light or dark page."""
+    scene = build(source)
+    bar = bars(scene)[0]
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(scene.width) + 1, int(scene.height) + 1)
+    drawlib.draw_scene(cairo.Context(surface), scene, diagram_palette(dark), mermaid.ui_font())
+    surface.flush()
+    at = int(bar.y + bar.h / 2) * surface.get_stride() + int(bar.x + bar.w / 2) * 4
+    blue, green, red = surface.get_data()[at:at + 3]
+    return f"#{red:02x}{green:02x}{blue:02x}"
+
+
+def test_theme_colours_follow_the_page_as_on_github():
+    chart = "xychart-beta\n  bar [2, 1]\n"
+    assert painted_bar(chart, dark=False) == "#ececff"
+    assert painted_bar(chart, dark=True) == "#3498db"
+    themed = '%%{init: {"theme": "dark"}}%%\n' + chart
+    assert painted_bar(themed, dark=True) == "#3498db"
+    # A palette the author spelled out is adapted, not swapped.
+    own = '%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#ECECFF"}}}}%%\n' + chart
+    assert painted_bar(own, dark=False) == "#ececff"
+    assert painted_bar(own, dark=True) not in ("#ececff", "#3498db")
+
+
 def test_without_axes_x_counts_the_points_and_y_spans_the_data():
     chart = mermaid.parse("xychart-beta\n  line [3, -2, 7.5]\n")
     assert chart.x_axis == {"type": "linear", "title": "", "min": 1, "max": 3}
