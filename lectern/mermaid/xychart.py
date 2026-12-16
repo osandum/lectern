@@ -3,7 +3,9 @@
 A chart needs none of the graph machinery: mermaid lays it out on a fixed
 canvas (700 x 500 unless the config says otherwise), cutting a band off
 the top for the title, one off the bottom for the x axis and one off the
-left for the y axis, and giving the plot what is left. This copies that
+left for the y axis, and giving the plot what is left. A horizontal chart is not that one
+turned: its x axis goes down the left, categories from the top but numbers
+from the bottom, and its y axis along the top, under the title. This copies that
 arithmetic (`Orchestrator`, `BaseAxis`, d3's band and linear scales and
 their ticks) so a chart lands in the proportions GitHub's does, measured
 in Lectern's own font.
@@ -23,7 +25,7 @@ doesn't match is a syntax error, as it is in mermaid. `_Db` then copies
 from the data when none is given, a series cut to the categories, the
 x positions of a series on a numeric axis.
 
-What isn't drawn is refused, not dropped: a horizontal chart and data
+What isn't drawn is refused, not dropped: data labels and turned x-axis
 labels. The legend mermaid 11 draws for titled series is drawn, as its
 `ChartLegend` does: right of the plot, out of the plot's width.
 """
@@ -503,16 +505,14 @@ def parse(source):
     chart = read(source)
     if not chart.plots:
         raise Invalid("no line or bar to plot")
-    if chart.orientation == "horizontal":
-        raise Unsupported("a horizontal xychart")
     if chart.config.get("showDataLabel"):
         raise Unsupported("data labels")
-    # A vertical chart turns only its x labels, and only by an angle in
-    # [-90, 90]; any other is drawn level.
+    # Only labels along the bottom are turned, so only a vertical chart's
+    # x labels, and only by an angle in [-90, 90]; any other is drawn level.
     rotation = (chart.config.get("xAxis") or {}).get("labelRotation", 0) \
         if isinstance(chart.config.get("xAxis"), dict) else 0
     if isinstance(rotation, (int, float)) and not isinstance(rotation, bool) \
-            and rotation != 0 and -90 <= rotation <= 90:
+            and rotation != 0 and -90 <= rotation <= 90 and chart.orientation == "vertical":
         raise Unsupported("turned x-axis labels")
     return chart
 
@@ -597,8 +597,9 @@ def ticks(start, stop, count=10):
 # -- layout -----------------------------------------------------------------
 
 class _Axis:
-    """mermaid's BaseAxis with its band or linear scale, for the two
-    positions a vertical chart uses: "bottom" (x) and "left" (y)."""
+    """mermaid's BaseAxis with its band or linear scale, in the positions
+    its charts use: "bottom" (x) and "left" (y) in a vertical one, "left"
+    (x) and "top" (y) in a horizontal one."""
 
     def __init__(self, data, config, position, measure):
         self.data = data
@@ -654,9 +655,9 @@ class _Axis:
             return (low + high) / 2
         return low + (number - d0) / (d1 - d0) * (high - low)
 
-    def fit_bottom(self, width, height):
-        """calculateSpaceIfDrawnHorizontally: the height the axis takes,
-        each part shown if its config asks for it and it fits."""
+    def fit_across(self, width, height):
+        """calculateSpaceIfDrawnHorizontally: the height an axis along the
+        bottom or the top takes, each part shown if its config asks for it and it fits."""
         shows = self.config
         available = height
         if shows["showAxisLine"] and available > AXIS_LINE_WIDTH:
@@ -716,6 +717,8 @@ class _Axis:
         x, y, w, h = self.box
         out = []
         ticks_at = [self.scale(value) for value in self.tick_values()]
+        # The bottom axis reads outwards from the plot as line, ticks,
+        # labels, title; the top one the same, upwards.
         line = AXIS_LINE_WIDTH if self.show_line else 0.0
         tick = TICK_LENGTH if self.show_tick else 0.0
         if self.position == "bottom":
@@ -732,6 +735,23 @@ class _Axis:
             if self.show_title:
                 out.append(text(self.title, AXIS_TITLE_PX, (self.range[0] + self.range[1]) / 2,
                                 y + h - AXIS_TITLE_PAD - self.title_h, "center", "top"))
+        elif self.position == "top":
+            bottom = y + h
+            if self.show_line:
+                out.append(sc.Line([(x, bottom - line / 2), (x + w, bottom - line / 2)],
+                                   stroke=sc.FG, width=AXIS_LINE_WIDTH))
+            if self.show_label:
+                top = y + LABEL_PAD
+                if self.show_title:
+                    top += self.title_h + AXIS_TITLE_PAD * 2
+                out += [text(label, LABEL_PX, at, top, "center", "top")
+                        for label, at in zip(self.tick_texts(), ticks_at)]
+            if self.show_tick:
+                out += [sc.Line([(at, bottom - line), (at, bottom - line - TICK_LENGTH)],
+                                stroke=sc.FG, width=TICK_WIDTH) for at in ticks_at]
+            if self.show_title:
+                out.append(text(self.title, AXIS_TITLE_PX, x + w / 2, y + AXIS_TITLE_PAD,
+                                "center", "top"))
         else:
             right = x + w
             if self.show_line:
@@ -767,7 +787,7 @@ def _plot_color(plot):
 
 
 class _Layout:
-    """Orchestrator.calculateVerticalSpace, then the drawable elements of
+    """Orchestrator.calculateVerticalSpace or calculateHorizontalSpace, then the drawable elements of
     each component in mermaid's order: title, plots, x axis, y axis."""
 
     def __init__(self, chart, measurer):
@@ -830,6 +850,7 @@ class _Layout:
 
     def scene(self):
         chart = self.chart
+        horizontal = chart.orientation == "horizontal"
         width, height = chart.width, chart.height
         chart_w = math.floor(width * chart.reserved / 100)
         chart_h = math.floor(height * chart.reserved / 100)
@@ -843,11 +864,24 @@ class _Layout:
         plot_y = title_h
         available_h -= title_h
 
-        x_axis = _Axis(chart.x_axis, chart.x_config, "bottom", self.measure)
-        available_h -= x_axis.fit_bottom(available_w, available_h)
-        y_axis = _Axis(chart.y_axis, chart.y_config, "left", self.measure)
-        plot_x = y_axis.fit_left(available_w, available_h)
-        available_w -= plot_x
+        # `side` is the axis down the left, `across` the one along the
+        # bottom or the top. The x axis is fitted first in both charts.
+        x_axis = _Axis(chart.x_axis, chart.x_config, "left" if horizontal else "bottom",
+                       self.measure)
+        y_axis = _Axis(chart.y_axis, chart.y_config, "top" if horizontal else "left",
+                       self.measure)
+        if horizontal:
+            side, across = x_axis, y_axis
+            plot_x = side.fit_left(available_w, available_h)
+            available_w -= plot_x
+            across_h = across.fit_across(available_w, available_h)
+            plot_y += across_h
+        else:
+            side, across = y_axis, x_axis
+            across_h = across.fit_across(available_w, available_h)
+            plot_x = side.fit_left(available_w, available_h - across_h)
+            available_w -= plot_x
+        available_h -= across_h
         # The legend is sized against the plot's first, reserved height,
         # and then takes its width out of what the plot would have grown by.
         legend = self.legend_entries()
@@ -856,12 +890,12 @@ class _Layout:
         chart_w += max(available_w, 0)
         chart_h += max(available_h, 0)
 
-        x_axis.range = (plot_x, plot_x + chart_w)
-        x_axis.box[:2] = plot_x, plot_y + chart_h
-        x_axis.box[2] = chart_w
-        y_axis.range = (plot_y, plot_y + chart_h)
-        y_axis.box[:2] = 0.0, plot_y
-        y_axis.box[3] = chart_h
+        across.range = (plot_x, plot_x + chart_w)
+        across.box[:2] = plot_x, title_h if horizontal else plot_y + chart_h
+        across.box[2] = chart_w
+        side.range = (plot_y, plot_y + chart_h)
+        side.box[:2] = 0.0, plot_y
+        side.box[3] = chart_h
         if any(plot.kind == "bar" for plot in chart.plots):
             x_axis.make_room_for_bars()
 
@@ -878,18 +912,29 @@ class _Layout:
                 for x, y in points:
                     # SVG draws no rect of negative height, and none at all
                     # for a missing value.
-                    if y is not None and bottom - y >= 0:
+                    if y is None:
+                        continue
+                    if horizontal:
+                        if y - plot_x >= 0:
+                            shapes.append(sc.Rect(plot_x, x - bar_w / 2, y - plot_x, bar_w,
+                                                  fill=color))
+                    elif bottom - y >= 0:
                         shapes.append(sc.Rect(x - bar_w / 2, y, bar_w, bottom - y, fill=color))
                 continue
             drawn = []
             for point in points:
                 if point[1] is None:
                     break
-                drawn.append(point)
+                drawn.append(point[::-1] if horizontal else point)
             if len(drawn) > 1:
                 shapes.append(sc.Line(drawn, stroke=color, width=LINE_WIDTH))
             for (x, y), label in zip(drawn, plot.point_labels or []):
-                if label:
+                if not label:
+                    continue
+                if horizontal:
+                    shapes.append(self.text(label, POINT_LABEL_PX, x + POINT_LABEL_OFFSET, y,
+                                            "left", "middle", color=color))
+                else:
                     shapes.append(self.text(label, POINT_LABEL_PX, x, y - POINT_LABEL_OFFSET,
                                             "center", "middle", color=color))
         if legend_w:

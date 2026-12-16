@@ -324,6 +324,16 @@ xychart-beta
     line [10, 15, 20, 28, 26]
 ```
 
+A horizontal one, its values along the top:
+
+```mermaid
+xychart-beta horizontal
+    title "Pages printed"
+    x-axis "Format" [Letter, A4, A5]
+    y-axis "Pages" 0 --> 100
+    bar [35, 90, 20]
+```
+
 A diagram type this viewer doesn't draw falls back to the code block, so
 the source stays readable rather than being silently dropped:
 

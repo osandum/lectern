@@ -174,8 +174,7 @@ def test_front_matter_is_still_a_fallback_for_the_other_families():
 # -- refusing --------------------------------------------------------------
 
 @pytest.mark.parametrize("source", [
-    "xychart-beta horizontal\n  bar [1, 2]\n",
-    "---\nconfig:\n  xyChart:\n    chartOrientation: horizontal\n---\nxychart-beta\n  bar [1, 2]\n",
+    '%%{init: {"xyChart": {"xAxis": {"labelRotation": 45}}}}%%\nxychart-beta\n  bar [1, 2]\n',
     "---\nconfig:\n  xyChart:\n    showDataLabel: true\n---\nxychart-beta\n  bar [1, 2]\n",
     # Text mermaid would show escaped.
     'xychart-beta\n  x-axis ["a < b", c]\n  bar [1, 2]\n',
@@ -265,6 +264,63 @@ def test_the_title_is_on_top_and_the_y_title_reads_upwards_left_of_the_labels():
     assert title.y + title.h <= min(middle_y(text(scene, "900")), series(scene)[0].points[-1][1])
     assert y_title.vertical and y_title.h > y_title.w
     assert y_title.x + y_title.w < text(scene, "900").x
+
+
+HORIZONTAL = """xychart-beta horizontal
+    title "T"
+    x-axis "Kind" [a, b, c]
+    y-axis "Count" 0 --> 30
+    bar [10, 30, 20]
+    line [5 "low", 15, 25]
+"""
+
+
+def test_a_horizontal_chart_has_its_values_along_the_top():
+    scene = build(HORIZONTAL)
+    title, count, kind = text(scene, "T"), text(scene, "Count"), text(scene, "Kind")
+    zero, thirty = text(scene, "0"), text(scene, "30")
+    # Down from the title: the y axis's title, its labels, then the plot.
+    assert title.y + title.h <= count.y and count.y + count.h <= zero.y
+    assert zero.y == thirty.y and zero.x < thirty.x
+    assert zero.y + zero.h < min(bar.y for bar in bars(scene))
+    assert kind.vertical and kind.x + kind.w < text(scene, "a").x
+    # Categories from the top.
+    assert middle_y(text(scene, "a")) < middle_y(text(scene, "b")) < middle_y(text(scene, "c"))
+
+
+def test_horizontal_bars_grow_rightwards_from_the_axis():
+    scene = build(HORIZONTAL)
+    found = bars(scene)
+    assert len({round(bar.x, 6) for bar in found}) == 1
+    for bar, category, value in zip(found, ["a", "b", "c"], ["10", "30", "20"]):
+        assert bar.y + bar.h / 2 == pytest.approx(middle_y(text(scene, category)))
+        label = text(scene, value)
+        assert bar.x + bar.w == pytest.approx(label.x + label.w / 2)
+    [line] = series(scene)
+    for (x, y), category in zip(line.points, ["a", "b", "c"]):
+        assert y == pytest.approx(middle_y(text(scene, category)))
+    # A point's label goes beside it, not over it.
+    low = text(scene, "low")
+    assert low.x > line.points[0][0]
+    assert middle_y(low) == pytest.approx(line.points[0][1])
+
+
+def test_a_horizontal_numeric_x_axis_runs_upwards_as_in_mermaid():
+    scene = build("xychart-beta horizontal\n  x-axis 1 --> 3\n  line [1, 2, 3]\n")
+    ys = [y for _x, y in series(scene)[0].points]
+    assert ys == sorted(ys, reverse=True)
+
+
+def test_orientation_can_come_from_the_config_and_ignores_label_rotation():
+    chart = mermaid.parse('%%{init: {"xyChart": {"chartOrientation": "horizontal", '
+                          '"xAxis": {"labelRotation": 45}}}}%%\nxychart-beta\n  bar [1, 2]\n')
+    assert chart.orientation == "horizontal"
+
+
+def test_a_horizontal_legend_stays_right_of_the_plot():
+    scene = build(HORIZONTAL.replace("bar [", 'bar "Seen" ['))
+    plot_bars = [bar for bar in bars(scene) if bar.w > xychart.LEGEND_MARKER]
+    assert text(scene, "Seen").x > max(bar.x + bar.w for bar in plot_bars)
 
 
 def test_a_turned_label_is_drawn_inside_its_box():
