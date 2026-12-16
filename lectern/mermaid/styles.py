@@ -85,6 +85,11 @@ def _style(declared):
     return style if found else None
 
 
+def is_dark(page):
+    """Whether a page of this colour (rgb) is a dark one."""
+    return colorsys.rgb_to_hls(*page)[1] < 0.5
+
+
 def for_page(rgba, page, fg):
     """An author's colour, as drawn on a page of colour `page` with text
     of colour `fg` (both rgb).
@@ -95,9 +100,9 @@ def for_page(rgba, page, fg):
     their spacing. So a fill a shade off white stays a shade off the page,
     and a border or label keeps the contrast its author gave it.
     """
-    page_l = colorsys.rgb_to_hls(*page)[1]
-    if page_l >= 0.5:
+    if not is_dark(page):
         return rgba
+    page_l = colorsys.rgb_to_hls(*page)[1]
     fg_l = colorsys.rgb_to_hls(*fg)[1]
     hue, lightness, saturation = colorsys.rgb_to_hls(*rgba[:3])
     lightness = page_l + (1.0 - lightness) * (fg_l - page_l)

@@ -1,0 +1,312 @@
+[
+  {
+    "id": "xychart.jison.spec.ts:45",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L45",
+    "source": "xychart-1"
+  },
+  {
+    "id": "xychart.jison.spec.ts:50",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L50",
+    "source": "xychart"
+  },
+  {
+    "id": "xychart.jison.spec.ts:55",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L55",
+    "source": "xychart \n title \"This is a title\""
+  },
+  {
+    "id": "xychart.jison.spec.ts:60",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L60",
+    "source": "xychart \n title oneLinertitle"
+  },
+  {
+    "id": "xychart.jison.spec.ts:66",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L66",
+    "source": "xychart vertical"
+  },
+  {
+    "id": "xychart.jison.spec.ts:72",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L72",
+    "source": "xychart        horizontal        "
+  },
+  {
+    "id": "xychart.jison.spec.ts:76",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L76",
+    "source": "xychart abc"
+  },
+  {
+    "id": "xychart.jison.spec.ts:81",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L81",
+    "source": "xychart \nx-axis xAxisName\n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:90",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L90",
+    "source": "xychart \nx-axis        xAxisName     \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:99",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L99",
+    "source": "xychart \n    x-axis \"xAxisName has space\"\n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:108",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L108",
+    "source": "xychart \n   x-axis    \"  xAxisName has space   \"         \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:117",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L117",
+    "source": "xychart \nx-axis xAxisName    45.5   -->   33   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:126",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L126",
+    "source": "xychart \nx-axis xAxisName    aaa   -->   33   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:130",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L130",
+    "source": "xychart \nx-axis xAxisName    45.5   -->   .34   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:140",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L140",
+    "source": "xychart \nx-axis   45.5   -->   1.34   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:150",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L150",
+    "source": "xychart \nx-axis xAxisName    [  \"cat1\"  ,   cat2a  ]   \n   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:166",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L166",
+    "source": "xychart \nx-axis    [  \"cat1\"  ,   cat2a  ]   \n   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:182",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L182",
+    "source": "xychart \nx-axis xAxisName    [  \"cat1\"  [   cat2a  ]   \n   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:184",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L184",
+    "source": "xychart \nx-axis xAxisName    [  \"cat1\"  ,   cat2a ] ]   \n   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:189",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L189",
+    "source": "xychart \n x-axis \"this is x axis\" [category1, \"category 2\", category3]\n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:200",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L200",
+    "source": "xychart \nx-axis xAxisName    [  \"cat1  with space\"  ,   cat2 , cat3]   \n   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:212",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L212",
+    "source": "xychart \nx-axis xAxisName    [  \"cat1  with space\"  ,   cat2 asdf , cat3]   \n   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:223",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L223",
+    "source": "xychart \ny-axis yAxisName\n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:228",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L228",
+    "source": "xychart \ny-axis        yAxisName     \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:233",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L233",
+    "source": "xychart \n    y-axis \"yAxisName has space\"\n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:241",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L241",
+    "source": "xychart \n   y-axis    \"  yAxisName has space   \"         \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:249",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L249",
+    "source": "xychart \ny-axis yAxisName    45.5   -->   33   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:255",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L255",
+    "source": "xychart \ny-axis    45.5   -->   33   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:261",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L261",
+    "source": "xychart \ny-axis yAxisName    45.5   -->   .33   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:267",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L267",
+    "source": "xychart \ny-axis yAxisName    45.5   -->   abc   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:271",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L271",
+    "source": "xychart \ny-axis yAxisName    [ 45.3,   33 ]   \n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:275",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L275",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n"
+  },
+  {
+    "id": "xychart.jison.spec.ts:281",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L281",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line lineTitle [23, 45, 56.6]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:293",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L293",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"   [  +23 , -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:303",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L303",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line [  +23 , -45  , 56.6 , .33]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:316",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L316",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"   [  +23 [ -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:319",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L319",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"   [  +23 , -45  ] 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:323",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L323",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:327",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L327",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"  [ ] "
+  },
+  {
+    "id": "xychart.jison.spec.ts:332",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L332",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"   [  +23 ,  , -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:337",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L337",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"lineTitle with space\"   [  +23 , -4aa5  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:341",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L341",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar barTitle [23, 45, 56.6, .22]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:354",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L354",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"   [  +23 , -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:365",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L365",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar   [  +23 , -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:377",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L377",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"   [  +23 [ -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:380",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L380",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"   [  +23 , -45  ] 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:384",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L384",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"    "
+  },
+  {
+    "id": "xychart.jison.spec.ts:389",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L389",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"   [   ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:394",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L394",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"   [  +23 , , -45  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:399",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L399",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar \"barTitle with space\"   [  +23 , -4aa5  , 56.6 ]   "
+  },
+  {
+    "id": "xychart.jison.spec.ts:404",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L404",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar barTitle1 [23, 45, 56.6] \n line lineTitle1 [11, 45.5, 67, 23] \n bar barTitle2 [13, 42, 56.89] \n line lineTitle2 [45, 99, 012]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:439",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L439",
+    "source": "\n    xychart horizontal\n    title \"Basic xychart\"\n    x-axis \"this is x axis\" [category1, \"category 2\", category3]\n    y-axis yaxisText 10 --> 150\n bar barTitle1 [23, 45, 56.6]\n line lineTitle1 [11, 45.5, 67, 23]\n bar barTitle2 [13, 42, 56.89]\n    line lineTitle2 [45, 99, 012]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:475",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L475",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line [10 \"First\", 20 \"Second\", 30 \"Third\"]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:485",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L485",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line [10 \"Start\", 20, 30 \"End\"]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:496",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L496",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line [10 \"Hello World\", 20 \"Another Label\"]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:505",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L505",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line \"My Line\" [10 \"A\", 20 \"B\"]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:514",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L514",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n bar [10 \"A\", 20 \"B\", 30 \"C\"]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:525",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L525",
+    "source": "xychart\nx-axis xAxisName\ny-axis yAxisName\n line [3.8 \"Phi-3\", 7 \"Mistral\", 540 \"PaLM\"]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:537",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L537",
+    "source": "xychart\naccTitle: Accessible Title\nx-axis [Q1, Q2]\nline [1, 2]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:543",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L543",
+    "source": "xychart\naccDescr: This is a description\nx-axis [Q1, Q2]\nline [1, 2]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:555",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L555",
+    "source": "xychart\naccDescr {\n  This is a multiline\n  description\n}\nx-axis [Q1, Q2]\nline [1, 2]"
+  },
+  {
+    "id": "xychart.jison.spec.ts:566",
+    "origin": "mermaid@11.17.2/packages/mermaid/src/diagrams/xychart/parser/xychart.jison.spec.ts#L566",
+    "source": "xychart\naccTitle: Sales Overview\naccDescr: Revenue report for Q1-Q4\ntitle \"Revenue Report\"\nx-axis [Q1, Q2, Q3, Q4]\nline [45, 67, 89, 55]"
+  }
+]

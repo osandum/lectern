@@ -8,6 +8,7 @@ draw into a light window, a dark window and a print job without being
 laid out again -- the same split tags.py maintains between a tag's shape
 and its palette.
 """
+from typing import NamedTuple
 
 # Roles a shape can paint with. Kept as plain strings rather than an enum
 # so a scene stays trivially inspectable in tests.
@@ -24,7 +25,13 @@ PAGE = "page"            # what the diagram is drawn on; never painted itself
 # Anywhere a role goes, an (r, g, b, a) tuple may stand instead: a colour
 # the diagram's author spelled out (flowchart `classDef`/`style`). It is
 # drawn as written on a light page and adapted on a dark one
-# (styles.for_page).
+# (styles.for_page). A `PageColor` may too: a colour a mermaid theme chose,
+# which has one for each kind of page, both drawn as they are.
+
+
+class PageColor(NamedTuple):
+    light: tuple        # (r, g, b, a)
+    dark: tuple
 
 
 class Rect:
@@ -94,10 +101,10 @@ class Text:
     and alignment, and lands where the measurement said it would.
     """
     __slots__ = ("x", "y", "w", "h", "text", "bold", "italic", "underline", "mono", "align",
-                 "color", "scale")
+                 "color", "scale", "vertical")
 
     def __init__(self, x, y, w, h, text, *, bold=False, italic=False, underline=False,
-                 mono=False, align="center", color=FG, scale=1.0):
+                 mono=False, align="center", color=FG, scale=1.0, vertical=False):
         self.x, self.y, self.w, self.h = x, y, w, h
         self.text = text
         self.bold = bold
@@ -112,6 +119,9 @@ class Text:
         # base size and drawing smaller leaves a box that's too wide,
         # measuring at base and drawing bigger re-wraps the string.
         self.scale = scale
+        # Turned a quarter to read upwards, as a chart's y-axis title is.
+        # The box is the turned string's: w is its height, h its length.
+        self.vertical = vertical
 
 
 class Link:

@@ -47,15 +47,22 @@ MERMAID_CORPUS=<dir> python tests/mermaid_corpus/conformance.py
 
 The recordings go to `<dir>/recorded/`, and nothing is written here.
 
+xychart cases are recorded with their front matter and `%%{init}%%`
+config in force, as rendering has it, since the palette and orientation
+come from there. A front matter `title:` is still not recorded
+(`mermaid.parse` drops it), so no case relies on one.
+
 Two more tools look inside mermaid's flowchart lexer:
 - `node tokens.mjs '<source>'` prints the tokens mermaid's lexer makes
   of a source, with the lexer state after each.
-- `node lexer_rules.mjs` records the compiled flowchart and state
-  lexers in `recorded/<family>-lexer.json`: every rule's regex, the
-  rules each state has active, and the rule actions. Lectern's lexers
-  are generated from those files (`build-aux/mermaid/generate.py
-  lexer`), so after moving the mermaid pin, run this as well as
-  `record.mjs`, then regenerate.
+- `node lexer_rules.mjs` records the compiled flowchart, state and
+  xychart lexers in `recorded/<family>-lexer.json`: every rule's regex,
+  the rules each state has active, and the rule actions. Lectern's
+  flowchart and state lexers are generated from those files
+  (`build-aux/mermaid/generate.py lexer`), so after moving the mermaid
+  pin, run this as well as `record.mjs`, then regenerate. The xychart
+  lexer is transcribed by hand, and `test_mermaid_generated.py` fails
+  if it no longer matches its recording.
 
 Read the compiled rules rather than `flow.jison`, because jison doesn't
 compile them the way they read. For example, an unescaped `-` or `=`

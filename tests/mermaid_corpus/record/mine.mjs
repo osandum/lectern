@@ -50,6 +50,7 @@ const SPECS = {
     "state/stateDiagram.spec.js",
     "state/stateDiagram-v2.spec.js",
   ],
+  xychart: ["xychart/parser/xychart.jison.spec.ts"],
 };
 
 async function fetchSpec(path) {
@@ -144,7 +145,8 @@ for (const [family, paths] of Object.entries(SPECS)) {
       if (node.type !== "CallExpression" || !node.arguments.length) return;
       const callee = node.callee;
       const name = callee.type === "MemberExpression" ? callee.property.name : callee.name;
-      if (name !== "parse" && name !== "fromText") return;
+      // The xychart spec wraps its parse calls in `parserFnConstructor(str)`.
+      if (name !== "parse" && name !== "fromText" && name !== "parserFnConstructor") return;
       const argument = node.arguments[0];
       const source = constant(argument, (variable) => valueAt(variable, node.start));
       if (source === null) {

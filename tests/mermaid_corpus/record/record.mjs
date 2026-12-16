@@ -102,13 +102,38 @@ const EXTRACT = {
       })),
     };
   },
+  // The chart's data as the renderer gets it: the y range already taken
+  // from the data where none was given, each series paired with its x
+  // positions and given its colour.
+  xychart: (db) => {
+    const data = db.getXYChartData();
+    return {
+      orientation: db.getChartConfig().chartOrientation,
+      title: db.getDiagramTitle(),
+      xAxis: data.xAxis,
+      yAxis: data.yAxis,
+      plots: data.plots.map((p) => defined({
+        type: p.type, title: p.title, color: p.type === "bar" ? p.fill : p.strokeFill,
+        data: p.data, pointLabels: p.pointLabels,
+      })),
+    };
+  },
 };
 
 // mermaid's diagram type -> the family above that models it.
 const FAMILY = {
   "flowchart-v2": "flowchart", flowchart: "flowchart", sequence: "sequence",
   classDiagram: "class", class: "class", er: "er", stateDiagram: "state", state: "state",
+  xychart: "xychart",
 };
+
+// A family whose database reads the config (xychart's palette and
+// orientation) is parsed as render parses it: mermaid.parse puts the
+// front matter's and directives' config in force first, which
+// getDiagramFromText alone doesn't. The front matter's title is still
+// lost (render passes it on, parse doesn't), so no case relies on one.
+// The config is reset afterwards, or it would leak into the next case.
+const CONFIGURED = new Set(["xychart"]);
 
 // MERMAID_CORPUS points both at another corpus directory, e.g. to check
 // documents of your own without them going near the repository.
@@ -126,6 +151,7 @@ for (const [family, cases] of Object.entries(byFamily)) {
   for (const { id, source } of cases) {
     if (id in results) throw new Error(`duplicate case id ${id}`);
     try {
+      if (CONFIGURED.has(family)) await mermaid.parse(source);
       const diagram = await mermaid.mermaidAPI.getDiagramFromText(source);
       // A case of another type than its file's (a spec testing the type
       // detection) records just the type.
@@ -134,6 +160,8 @@ for (const [family, cases] of Object.entries(byFamily)) {
         : { type: diagram.type };
     } catch (error) {
       results[id] = { error: String(error.message ?? error).split("\n")[0] };
+    } finally {
+      if (CONFIGURED.has(family)) mermaid.mermaidAPI.reset();
     }
   }
   const out = join(corpus, "recorded", `${family}.json`);
