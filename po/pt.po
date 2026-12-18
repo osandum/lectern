@@ -98,16 +98,16 @@ msgstr "Página {page} de {total}"
 #: lectern/renderer.py:533
 #, python-brace-format
 msgid "Not drawn: mermaid would refuse this diagram ({reason})"
-msgstr ""
+msgstr "Não desenhado: o mermaid recusaria este diagrama ({reason})"
 
 #: lectern/renderer.py:535
 #, python-brace-format
 msgid "Not drawn: Lectern can’t draw this diagram yet ({reason})"
-msgstr ""
+msgstr "Não desenhado: o Lectern ainda não consegue desenhar este diagrama ({reason})"
 
 #: lectern/renderer.py:540
 msgid "Not drawn: Lectern failed laying out this diagram"
-msgstr ""
+msgstr "Não desenhado: o Lectern não conseguiu dispor este diagrama"
 
 #: lectern/window.py:83
 msgid "Load"
