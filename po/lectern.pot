@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: lectern 0.4.6\n"
+"Project-Id-Version: lectern 0.4.12\n"
 "Report-Msgid-Bugs-To: https://github.com/osandum/lectern/issues\n"
-"POT-Creation-Date: 2026-11-07 10:24+0100\n"
+"POT-Creation-Date: 2026-12-05 10:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,246 +34,254 @@ msgstr ""
 msgid "_Report an Issue"
 msgstr ""
 
-#: lectern/document.py:95
+#: lectern/document.py:108
 #, python-brace-format
 msgid "Could not read {path}"
 msgstr ""
 
-#: lectern/images.py:110
+#: lectern/images.py:111
 msgid "Remote image not loaded"
 msgstr ""
 
-#: lectern/images.py:129
+#: lectern/images.py:137
+msgid "Can’t fetch images: libsoup isn’t installed"
+msgstr ""
+
+#: lectern/images.py:139
 msgid "Loading…"
 msgstr ""
 
-#: lectern/images.py:132
+#: lectern/images.py:142
 msgid "Bad image URL"
 msgstr ""
 
-#: lectern/images.py:158
+#: lectern/images.py:168
 msgid "Image not found"
 msgstr ""
 
-#: lectern/images.py:163
+#: lectern/images.py:173
 msgid "Couldn’t load image"
 msgstr ""
 
-#: lectern/images.py:178 lectern/images.py:205
+#: lectern/images.py:188 lectern/images.py:215
 msgid "Couldn’t fetch image"
 msgstr ""
 
-#: lectern/images.py:183
+#: lectern/images.py:193
 #, python-brace-format
 msgid "Image request failed ({status})"
 msgstr ""
 
-#: lectern/images.py:188 lectern/images.py:215
+#: lectern/images.py:198 lectern/images.py:225
 msgid "Image too large"
 msgstr ""
 
-#: lectern/images.py:223
+#: lectern/images.py:233
 msgid "Empty image response"
 msgstr ""
 
-#: lectern/images.py:229
+#: lectern/images.py:239
 msgid "Couldn’t decode image"
 msgstr ""
 
-#: lectern/images.py:261
+#: lectern/images.py:271
 #, python-brace-format
 msgid "{reason}: {src}"
 msgstr ""
 
-#: lectern/printing.py:1445
+#: lectern/printing.py:1483
 #, python-brace-format
 msgid "Page {page} of {total}"
 msgstr ""
 
-#: lectern/renderer.py:495
+#: lectern/renderer.py:533
 #, python-brace-format
 msgid "Not drawn: mermaid would refuse this diagram ({reason})"
 msgstr ""
 
-#: lectern/renderer.py:497
+#: lectern/renderer.py:535
 #, python-brace-format
 msgid "Not drawn: Lectern can’t draw this diagram yet ({reason})"
 msgstr ""
 
-#: lectern/renderer.py:502
+#: lectern/renderer.py:540
 msgid "Not drawn: Lectern failed laying out this diagram"
 msgstr ""
 
-#: lectern/window.py:81
+#: lectern/window.py:83
 msgid "Load"
 msgstr ""
 
-#: lectern/window.py:99
+#: lectern/window.py:101
 msgid "Find"
 msgstr ""
 
-#: lectern/window.py:106
+#: lectern/window.py:108
 msgid "Open…"
 msgstr ""
 
-#: lectern/window.py:108
+#: lectern/window.py:110
 msgid "Open Recent"
 msgstr ""
 
-#: lectern/window.py:112
+#: lectern/window.py:114
 msgid "Print…"
 msgstr ""
 
-#: lectern/window.py:113
+#: lectern/window.py:115
 msgid "Header and Footer When Printing"
 msgstr ""
 
-#: lectern/window.py:114 lectern/window.py:456
+#: lectern/window.py:116 lectern/window.py:467
 msgid "Document Properties"
 msgstr ""
 
-#: lectern/window.py:115
+#: lectern/window.py:117
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: lectern/window.py:116
+#: lectern/window.py:118
 msgid "About Lectern"
 msgstr ""
 
-#: lectern/window.py:119
+#: lectern/window.py:121
 msgid "Main Menu"
 msgstr ""
 
-#: lectern/window.py:147
+#: lectern/window.py:149
 msgid "No Recent Documents"
 msgstr ""
 
-#: lectern/window.py:150
+#: lectern/window.py:152
 msgid "Clear Recently Opened"
 msgstr ""
 
-#: lectern/window.py:207
+#: lectern/window.py:209
 msgid "Find in document"
 msgstr ""
 
-#: lectern/window.py:215
+#: lectern/window.py:217
 msgid "Whole word"
 msgstr ""
 
-#: lectern/window.py:215
+#: lectern/window.py:217
 msgid "Match whole word only"
 msgstr ""
 
-#: lectern/window.py:217
+#: lectern/window.py:219
 msgid "Case"
 msgstr ""
 
-#: lectern/window.py:217
+#: lectern/window.py:219
 msgid "Case sensitive"
 msgstr ""
 
-#: lectern/window.py:220
+#: lectern/window.py:222
 msgid "Previous match"
 msgstr ""
 
-#: lectern/window.py:222
+#: lectern/window.py:224
 msgid "Next match"
 msgstr ""
 
-#: lectern/window.py:228
+#: lectern/window.py:230
 msgid "Close"
 msgstr ""
 
-#: lectern/window.py:249
+#: lectern/window.py:251
 msgid "Zoom out"
 msgstr ""
 
-#: lectern/window.py:251
+#: lectern/window.py:253
 msgid "Zoom in"
 msgstr ""
 
 #: lectern/window.py:443
+msgid "Couldn’t print"
+msgstr ""
+
+#: lectern/window.py:454
 msgid "Name"
 msgstr ""
 
-#: lectern/window.py:444
+#: lectern/window.py:455
 msgid "Location"
 msgstr ""
 
-#: lectern/window.py:445
+#: lectern/window.py:456
 msgid "Size"
 msgstr ""
 
-#: lectern/window.py:445
+#: lectern/window.py:456
 #, python-brace-format
 msgid "{size} bytes"
 msgstr ""
 
-#: lectern/window.py:446
+#: lectern/window.py:457
 msgid "Words"
 msgstr ""
 
-#: lectern/window.py:447
+#: lectern/window.py:458
 msgid "Est. reading time"
 msgstr ""
 
-#: lectern/window.py:447
+#: lectern/window.py:458
 #, python-brace-format
 msgid "{minutes} min"
 msgstr ""
 
-#: lectern/window.py:457
+#: lectern/window.py:468
 msgid "OK"
 msgstr ""
 
-#: lectern/window.py:501
+#: lectern/window.py:512
 #, python-brace-format
 msgid "{position} / {count}"
 msgstr ""
 
-#: lectern/window.py:503
+#: lectern/window.py:514
 msgid "No matches"
 msgstr ""
 
-#: lectern/window.py:515
+#: lectern/window.py:526
 #, python-brace-format
 msgid "This document contains {count} remote image, not loaded"
 msgid_plural "This document contains {count} remote images, not loaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lectern/window.py:653
+#: lectern/window.py:678
 msgid "Couldn’t open link"
 msgstr ""
 
-#: lectern/window.py:759
+#: lectern/window.py:833
 msgid "No Document"
 msgstr ""
 
-#: lectern/window.py:760
+#: lectern/window.py:834
 msgid "Open a Markdown file to view it here."
 msgstr ""
 
-#: lectern/window.py:765
+#: lectern/window.py:839
 msgid "Open File…"
 msgstr ""
 
-#: lectern/window.py:820
+#: lectern/window.py:894
 msgid "Open Markdown File"
 msgstr ""
 
-#: lectern/window.py:821
+#: lectern/window.py:895
 msgid "Markdown files"
 msgstr ""
 
-#: lectern/window.py:886
+#: lectern/window.py:960
 msgid "Couldn’t Open File"
 msgstr ""
 
-#: lectern/window.py:946
+#: lectern/window.py:1020
 msgid "Reloaded"
 msgstr ""
 
-#: lectern/window.py:949
+#: lectern/window.py:1023
 msgid "File no longer available"
 msgstr ""

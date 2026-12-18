@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lectern 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/osandum/lectern/issues\n"
-"POT-Creation-Date: 2026-11-07 10:24+0100\n"
+"POT-Creation-Date: 2026-12-05 10:37+0100\n"
 "PO-Revision-Date: 2026-08-15 17:46+0200\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
@@ -35,245 +35,253 @@ msgstr "Papers 風の読み取り専用 Markdown ビューアーです。"
 msgid "_Report an Issue"
 msgstr ""
 
-#: lectern/document.py:95
+#: lectern/document.py:108
 #, python-brace-format
 msgid "Could not read {path}"
 msgstr "{path} を読み込めませんでした"
 
-#: lectern/images.py:110
+#: lectern/images.py:111
 msgid "Remote image not loaded"
 msgstr "外部画像が読み込まれていません"
 
-#: lectern/images.py:129
+#: lectern/images.py:137
+msgid "Can’t fetch images: libsoup isn’t installed"
+msgstr "画像を取得できません: libsoup がインストールされていません"
+
+#: lectern/images.py:139
 msgid "Loading…"
 msgstr "読み込み中…"
 
-#: lectern/images.py:132
+#: lectern/images.py:142
 msgid "Bad image URL"
 msgstr "画像の URL が不正です"
 
-#: lectern/images.py:158
+#: lectern/images.py:168
 msgid "Image not found"
 msgstr "画像が見つかりません"
 
-#: lectern/images.py:163
+#: lectern/images.py:173
 msgid "Couldn’t load image"
 msgstr "画像を読み込めませんでした"
 
-#: lectern/images.py:178 lectern/images.py:205
+#: lectern/images.py:188 lectern/images.py:215
 msgid "Couldn’t fetch image"
 msgstr "画像を取得できませんでした"
 
-#: lectern/images.py:183
+#: lectern/images.py:193
 #, python-brace-format
 msgid "Image request failed ({status})"
 msgstr "画像のリクエストが失敗しました ({status})"
 
-#: lectern/images.py:188 lectern/images.py:215
+#: lectern/images.py:198 lectern/images.py:225
 msgid "Image too large"
 msgstr "画像が大きすぎます"
 
-#: lectern/images.py:223
+#: lectern/images.py:233
 msgid "Empty image response"
 msgstr "画像の応答が空です"
 
-#: lectern/images.py:229
+#: lectern/images.py:239
 msgid "Couldn’t decode image"
 msgstr "画像をデコードできませんでした"
 
-#: lectern/images.py:261
+#: lectern/images.py:271
 #, python-brace-format
 msgid "{reason}: {src}"
 msgstr "{reason}: {src}"
 
-#: lectern/printing.py:1445
+#: lectern/printing.py:1483
 #, python-brace-format
 msgid "Page {page} of {total}"
 msgstr "{page} / {total} ページ"
 
-#: lectern/renderer.py:495
+#: lectern/renderer.py:533
 #, python-brace-format
 msgid "Not drawn: mermaid would refuse this diagram ({reason})"
 msgstr ""
 
-#: lectern/renderer.py:497
+#: lectern/renderer.py:535
 #, python-brace-format
 msgid "Not drawn: Lectern can’t draw this diagram yet ({reason})"
 msgstr ""
 
-#: lectern/renderer.py:502
+#: lectern/renderer.py:540
 msgid "Not drawn: Lectern failed laying out this diagram"
 msgstr ""
 
-#: lectern/window.py:81
+#: lectern/window.py:83
 msgid "Load"
 msgstr "読み込む"
 
-#: lectern/window.py:99
+#: lectern/window.py:101
 msgid "Find"
 msgstr "検索"
 
-#: lectern/window.py:106
+#: lectern/window.py:108
 msgid "Open…"
 msgstr "開く…"
 
-#: lectern/window.py:108
+#: lectern/window.py:110
 msgid "Open Recent"
 msgstr "最近使ったファイルを開く"
 
-#: lectern/window.py:112
+#: lectern/window.py:114
 msgid "Print…"
 msgstr "印刷…"
 
-#: lectern/window.py:113
+#: lectern/window.py:115
 msgid "Header and Footer When Printing"
 msgstr "印刷時のヘッダーとフッター"
 
-#: lectern/window.py:114 lectern/window.py:456
+#: lectern/window.py:116 lectern/window.py:467
 msgid "Document Properties"
 msgstr "ドキュメントのプロパティ"
 
-#: lectern/window.py:115
+#: lectern/window.py:117
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: lectern/window.py:116
+#: lectern/window.py:118
 msgid "About Lectern"
 msgstr "Lectern について"
 
-#: lectern/window.py:119
+#: lectern/window.py:121
 msgid "Main Menu"
 msgstr "メインメニュー"
 
-#: lectern/window.py:147
+#: lectern/window.py:149
 msgid "No Recent Documents"
 msgstr "最近使った文書はありません"
 
-#: lectern/window.py:150
+#: lectern/window.py:152
 msgid "Clear Recently Opened"
 msgstr "最近開いた項目を消去"
 
-#: lectern/window.py:207
+#: lectern/window.py:209
 msgid "Find in document"
 msgstr "ドキュメント内を検索"
 
-#: lectern/window.py:215
+#: lectern/window.py:217
 msgid "Whole word"
 msgstr "単語単位"
 
-#: lectern/window.py:215
+#: lectern/window.py:217
 msgid "Match whole word only"
 msgstr "単語全体のみを検索"
 
-#: lectern/window.py:217
+#: lectern/window.py:219
 msgid "Case"
 msgstr "大文字/小文字"
 
-#: lectern/window.py:217
+#: lectern/window.py:219
 msgid "Case sensitive"
 msgstr "大文字と小文字を区別する"
 
-#: lectern/window.py:220
+#: lectern/window.py:222
 msgid "Previous match"
 msgstr "前の検索結果"
 
-#: lectern/window.py:222
+#: lectern/window.py:224
 msgid "Next match"
 msgstr "次の検索結果"
 
-#: lectern/window.py:228
+#: lectern/window.py:230
 msgid "Close"
 msgstr "閉じる"
 
-#: lectern/window.py:249
+#: lectern/window.py:251
 msgid "Zoom out"
 msgstr "縮小"
 
-#: lectern/window.py:251
+#: lectern/window.py:253
 msgid "Zoom in"
 msgstr "拡大"
 
 #: lectern/window.py:443
+msgid "Couldn’t print"
+msgstr "印刷できませんでした"
+
+#: lectern/window.py:454
 msgid "Name"
 msgstr "名前"
 
-#: lectern/window.py:444
+#: lectern/window.py:455
 msgid "Location"
 msgstr "場所"
 
-#: lectern/window.py:445
+#: lectern/window.py:456
 msgid "Size"
 msgstr "サイズ"
 
-#: lectern/window.py:445
+#: lectern/window.py:456
 #, python-brace-format
 msgid "{size} bytes"
 msgstr "{size} バイト"
 
-#: lectern/window.py:446
+#: lectern/window.py:457
 msgid "Words"
 msgstr "単語数"
 
-#: lectern/window.py:447
+#: lectern/window.py:458
 msgid "Est. reading time"
 msgstr "推定読了時間"
 
-#: lectern/window.py:447
+#: lectern/window.py:458
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} 分"
 
-#: lectern/window.py:457
+#: lectern/window.py:468
 msgid "OK"
 msgstr "OK"
 
-#: lectern/window.py:501
+#: lectern/window.py:512
 #, python-brace-format
 msgid "{position} / {count}"
 msgstr "{position} / {count}"
 
-#: lectern/window.py:503
+#: lectern/window.py:514
 msgid "No matches"
 msgstr "一致なし"
 
-#: lectern/window.py:515
+#: lectern/window.py:526
 #, python-brace-format
 msgid "This document contains {count} remote image, not loaded"
 msgid_plural "This document contains {count} remote images, not loaded"
 msgstr[0] "この文書には読み込まれていない外部画像が {count} 件あります"
 
-#: lectern/window.py:653
+#: lectern/window.py:678
 msgid "Couldn’t open link"
 msgstr "リンクを開けませんでした"
 
-#: lectern/window.py:759
+#: lectern/window.py:833
 msgid "No Document"
 msgstr "ドキュメントがありません"
 
-#: lectern/window.py:760
+#: lectern/window.py:834
 msgid "Open a Markdown file to view it here."
 msgstr "Markdown ファイルを開くとここに表示されます。"
 
-#: lectern/window.py:765
+#: lectern/window.py:839
 msgid "Open File…"
 msgstr "ファイルを開く…"
 
-#: lectern/window.py:820
+#: lectern/window.py:894
 msgid "Open Markdown File"
 msgstr "Markdown ファイルを開く"
 
-#: lectern/window.py:821
+#: lectern/window.py:895
 msgid "Markdown files"
 msgstr "Markdown ファイル"
 
-#: lectern/window.py:886
+#: lectern/window.py:960
 msgid "Couldn’t Open File"
 msgstr "ファイルを開けませんでした"
 
-#: lectern/window.py:946
+#: lectern/window.py:1020
 msgid "Reloaded"
 msgstr "再読み込みしました"
 
-#: lectern/window.py:949
+#: lectern/window.py:1023
 msgid "File no longer available"
 msgstr "ファイルが利用できなくなりました"

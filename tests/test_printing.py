@@ -725,3 +725,30 @@ def test_the_room_beside_a_chip_never_spreads_the_code_itself():
     unspaced.set_attributes(attrs)
     natural = _ink_span(unspaced, start, end)
     assert spaced[1] - spaced[0] == pytest.approx(natural[1] - natural[0], abs=0.2)
+
+
+def test_a_failed_print_says_so_instead_of_doing_nothing(tmp_path, monkeypatch, capsys):
+    """Gtk.PrintOperation.run raises when printing can't start -- in a
+    Flatpak with no session bus, every print did -- and uncaught, Ctrl+P
+    did nothing visible at all."""
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gio, GLib
+    import lectern.window as window_module
+
+    class FailingCoordinator:
+        page = None
+
+        def print_document(self, *args, **kwargs):
+            raise GLib.Error("Cannot autolaunch D-Bus without X11 $DISPLAY")
+
+    monkeypatch.setattr(window_module, "PrintCoordinator", FailingCoordinator)
+    toasts = []
+    monkeypatch.setattr(Adw.ToastOverlay, "add_toast", lambda self, toast: toasts.append(toast))
+    doc = tmp_path / "doc.md"
+    doc.write_text("# Title\n")
+    window = window_module.LecternWindow(None, Gio.File.new_for_path(str(doc)))
+
+    window.activate_action("win.print-doc", None)
+
+    assert [t.get_title() for t in toasts] == ["Couldn’t print"]
+    assert "Cannot autolaunch D-Bus" in capsys.readouterr().err

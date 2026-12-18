@@ -3,6 +3,8 @@ editing surface, minimal headerbar, a top find-bar revealer, a floating
 bottom-right zoom pill (the same idiom Papers/Loupe use for zoom controls)
 and a bottom-left link-target bubble on hover, as browsers show.
 """
+import sys
+
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -419,18 +421,27 @@ class LecternWindow(Adw.ApplicationWindow):
         # Keyed like the header/footer toggle (see sticky_settings).
         key = sticky_settings.key_for(doc_title, self._document.basename if self._document else None)
         page = PrintPage.from_data(sticky_settings.get_sticky(key, "print_page", None))
-        coordinator.print_document(
-            # Paper is white regardless of the desktop theme, so print
-            # always renders in the light palette -- following the app's
-            # live dark-mode state here left code-block/diagram
-            # backgrounds and heading rules dark on a white page.
-            self, self._renderer.print_model, False, doc_title, file_name,
-            header_footer=header_footer,
-            # So a link in the document prints as a real clickable PDF
-            # annotation, not just blue underlined text.
-            link_targets=self._renderer.dispatch_targets,
-            page=page,
-        )
+        # A print that fails (no print portal reachable in a sandbox, a
+        # spooler error) raises out of Gtk.PrintOperation.run as a GError.
+        # Uncaught, that was a traceback on stderr and nothing at all in the
+        # window: Ctrl+P simply did nothing.
+        try:
+            coordinator.print_document(
+                # Paper is white regardless of the desktop theme, so print
+                # always renders in the light palette -- following the app's
+                # live dark-mode state here left code-block/diagram
+                # backgrounds and heading rules dark on a white page.
+                self, self._renderer.print_model, False, doc_title, file_name,
+                header_footer=header_footer,
+                # So a link in the document prints as a real clickable PDF
+                # annotation, not just blue underlined text.
+                link_targets=self._renderer.dispatch_targets,
+                page=page,
+            )
+        except GLib.Error as ex:
+            print(f"lectern: printing failed: {ex.message}", file=sys.stderr)
+            self._toast_overlay.add_toast(Adw.Toast(title=_("Couldn’t print"), timeout=3))
+            return
         if coordinator.page is not None:
             sticky_settings.set_sticky(key, "print_page", coordinator.page.to_data())
 

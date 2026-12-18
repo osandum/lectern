@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lectern 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/osandum/lectern/issues\n"
-"POT-Creation-Date: 2026-11-07 10:24+0100\n"
+"POT-Creation-Date: 2026-12-05 10:37+0100\n"
 "PO-Revision-Date: 2026-08-15 17:46+0200\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
@@ -35,246 +35,254 @@ msgstr "Un lecteur Markdown en lecture seule, dans le style de Papers."
 msgid "_Report an Issue"
 msgstr ""
 
-#: lectern/document.py:95
+#: lectern/document.py:108
 #, python-brace-format
 msgid "Could not read {path}"
 msgstr "Impossible de lire {path}"
 
-#: lectern/images.py:110
+#: lectern/images.py:111
 msgid "Remote image not loaded"
 msgstr "Image distante non chargée"
 
-#: lectern/images.py:129
+#: lectern/images.py:137
+msgid "Can’t fetch images: libsoup isn’t installed"
+msgstr "Impossible de récupérer les images : libsoup n’est pas installé"
+
+#: lectern/images.py:139
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: lectern/images.py:132
+#: lectern/images.py:142
 msgid "Bad image URL"
 msgstr "URL d’image incorrecte"
 
-#: lectern/images.py:158
+#: lectern/images.py:168
 msgid "Image not found"
 msgstr "Image introuvable"
 
-#: lectern/images.py:163
+#: lectern/images.py:173
 msgid "Couldn’t load image"
 msgstr "Impossible de charger l’image"
 
-#: lectern/images.py:178 lectern/images.py:205
+#: lectern/images.py:188 lectern/images.py:215
 msgid "Couldn’t fetch image"
 msgstr "Impossible de récupérer l’image"
 
-#: lectern/images.py:183
+#: lectern/images.py:193
 #, python-brace-format
 msgid "Image request failed ({status})"
 msgstr "Échec de la requête d’image ({status})"
 
-#: lectern/images.py:188 lectern/images.py:215
+#: lectern/images.py:198 lectern/images.py:225
 msgid "Image too large"
 msgstr "Image trop volumineuse"
 
-#: lectern/images.py:223
+#: lectern/images.py:233
 msgid "Empty image response"
 msgstr "Réponse d’image vide"
 
-#: lectern/images.py:229
+#: lectern/images.py:239
 msgid "Couldn’t decode image"
 msgstr "Impossible de décoder l’image"
 
-#: lectern/images.py:261
+#: lectern/images.py:271
 #, python-brace-format
 msgid "{reason}: {src}"
 msgstr "{reason} : {src}"
 
-#: lectern/printing.py:1445
+#: lectern/printing.py:1483
 #, python-brace-format
 msgid "Page {page} of {total}"
 msgstr "Page {page} sur {total}"
 
-#: lectern/renderer.py:495
+#: lectern/renderer.py:533
 #, python-brace-format
 msgid "Not drawn: mermaid would refuse this diagram ({reason})"
 msgstr ""
 
-#: lectern/renderer.py:497
+#: lectern/renderer.py:535
 #, python-brace-format
 msgid "Not drawn: Lectern can’t draw this diagram yet ({reason})"
 msgstr ""
 
-#: lectern/renderer.py:502
+#: lectern/renderer.py:540
 msgid "Not drawn: Lectern failed laying out this diagram"
 msgstr ""
 
-#: lectern/window.py:81
+#: lectern/window.py:83
 msgid "Load"
 msgstr "Charger"
 
-#: lectern/window.py:99
+#: lectern/window.py:101
 msgid "Find"
 msgstr "Rechercher"
 
-#: lectern/window.py:106
+#: lectern/window.py:108
 msgid "Open…"
 msgstr "Ouvrir…"
 
-#: lectern/window.py:108
+#: lectern/window.py:110
 msgid "Open Recent"
 msgstr "Ouvrir un document récent"
 
-#: lectern/window.py:112
+#: lectern/window.py:114
 msgid "Print…"
 msgstr "Imprimer…"
 
-#: lectern/window.py:113
+#: lectern/window.py:115
 msgid "Header and Footer When Printing"
 msgstr "En-tête et pied de page à l’impression"
 
-#: lectern/window.py:114 lectern/window.py:456
+#: lectern/window.py:116 lectern/window.py:467
 msgid "Document Properties"
 msgstr "Propriétés du document"
 
-#: lectern/window.py:115
+#: lectern/window.py:117
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: lectern/window.py:116
+#: lectern/window.py:118
 msgid "About Lectern"
 msgstr "À propos de Lectern"
 
-#: lectern/window.py:119
+#: lectern/window.py:121
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: lectern/window.py:147
+#: lectern/window.py:149
 msgid "No Recent Documents"
 msgstr "Aucun document récent"
 
-#: lectern/window.py:150
+#: lectern/window.py:152
 msgid "Clear Recently Opened"
 msgstr "Effacer les documents récents"
 
-#: lectern/window.py:207
+#: lectern/window.py:209
 msgid "Find in document"
 msgstr "Rechercher dans le document"
 
-#: lectern/window.py:215
+#: lectern/window.py:217
 msgid "Whole word"
 msgstr "Mot entier"
 
-#: lectern/window.py:215
+#: lectern/window.py:217
 msgid "Match whole word only"
 msgstr "Rechercher les mots entiers uniquement"
 
-#: lectern/window.py:217
+#: lectern/window.py:219
 msgid "Case"
 msgstr "Casse"
 
-#: lectern/window.py:217
+#: lectern/window.py:219
 msgid "Case sensitive"
 msgstr "Respecter la casse"
 
-#: lectern/window.py:220
+#: lectern/window.py:222
 msgid "Previous match"
 msgstr "Correspondance précédente"
 
-#: lectern/window.py:222
+#: lectern/window.py:224
 msgid "Next match"
 msgstr "Correspondance suivante"
 
-#: lectern/window.py:228
+#: lectern/window.py:230
 msgid "Close"
 msgstr "Fermer"
 
-#: lectern/window.py:249
+#: lectern/window.py:251
 msgid "Zoom out"
 msgstr "Zoom arrière"
 
-#: lectern/window.py:251
+#: lectern/window.py:253
 msgid "Zoom in"
 msgstr "Zoom avant"
 
 #: lectern/window.py:443
+msgid "Couldn’t print"
+msgstr "Impossible d’imprimer"
+
+#: lectern/window.py:454
 msgid "Name"
 msgstr "Nom"
 
-#: lectern/window.py:444
+#: lectern/window.py:455
 msgid "Location"
 msgstr "Emplacement"
 
-#: lectern/window.py:445
+#: lectern/window.py:456
 msgid "Size"
 msgstr "Taille"
 
-#: lectern/window.py:445
+#: lectern/window.py:456
 #, python-brace-format
 msgid "{size} bytes"
 msgstr "{size} octets"
 
-#: lectern/window.py:446
+#: lectern/window.py:457
 msgid "Words"
 msgstr "Mots"
 
-#: lectern/window.py:447
+#: lectern/window.py:458
 msgid "Est. reading time"
 msgstr "Temps de lecture estimé"
 
-#: lectern/window.py:447
+#: lectern/window.py:458
 #, python-brace-format
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: lectern/window.py:457
+#: lectern/window.py:468
 msgid "OK"
 msgstr "Valider"
 
-#: lectern/window.py:501
+#: lectern/window.py:512
 #, python-brace-format
 msgid "{position} / {count}"
 msgstr "{position} / {count}"
 
-#: lectern/window.py:503
+#: lectern/window.py:514
 msgid "No matches"
 msgstr "Aucune correspondance"
 
-#: lectern/window.py:515
+#: lectern/window.py:526
 #, python-brace-format
 msgid "This document contains {count} remote image, not loaded"
 msgid_plural "This document contains {count} remote images, not loaded"
 msgstr[0] "Ce document contient {count} image distante non chargée"
 msgstr[1] "Ce document contient {count} images distantes non chargées"
 
-#: lectern/window.py:653
+#: lectern/window.py:678
 msgid "Couldn’t open link"
 msgstr "Impossible d’ouvrir le lien"
 
-#: lectern/window.py:759
+#: lectern/window.py:833
 msgid "No Document"
 msgstr "Aucun document"
 
-#: lectern/window.py:760
+#: lectern/window.py:834
 msgid "Open a Markdown file to view it here."
 msgstr "Ouvrez un fichier Markdown pour l’afficher ici."
 
-#: lectern/window.py:765
+#: lectern/window.py:839
 msgid "Open File…"
 msgstr "Ouvrir un fichier…"
 
-#: lectern/window.py:820
+#: lectern/window.py:894
 msgid "Open Markdown File"
 msgstr "Ouvrir un fichier Markdown"
 
-#: lectern/window.py:821
+#: lectern/window.py:895
 msgid "Markdown files"
 msgstr "Fichiers Markdown"
 
-#: lectern/window.py:886
+#: lectern/window.py:960
 msgid "Couldn’t Open File"
 msgstr "Impossible d’ouvrir le fichier"
 
-#: lectern/window.py:946
+#: lectern/window.py:1020
 msgid "Reloaded"
 msgstr "Rechargé"
 
-#: lectern/window.py:949
+#: lectern/window.py:1023
 msgid "File no longer available"
 msgstr "Fichier non disponible"
