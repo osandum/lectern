@@ -18,6 +18,11 @@ import os
 
 os.environ.setdefault("GSK_RENDERER", "cairo")
 
+# Tests compare against the English strings, and lectern/i18n.py picks its
+# catalogue once, at import. Assigned rather than defaulted: a translated
+# desktop's own LANGUAGE is exactly what has to be overridden.
+os.environ["LANGUAGE"] = "en"
+
 
 import pytest
 
